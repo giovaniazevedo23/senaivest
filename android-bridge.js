@@ -76,6 +76,13 @@
         return;
       }
 
+      // Navegar pela pilha do App-First Shell (fechar busca, voltar sub-tela ou retornar ao Início)
+      if (window.SenaiVestAppShell && typeof window.SenaiVestAppShell.handleBack === 'function') {
+        if (window.SenaiVestAppShell.handleBack()) {
+          return;
+        }
+      }
+
       // Confirmar saída com toque duplo em 2 segundos
       var now = Date.now();
       if (now - lastBackPress < 2000) {

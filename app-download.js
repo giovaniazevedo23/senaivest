@@ -8,10 +8,10 @@
   'use strict';
 
   var APP_CONFIG = {
-    version: '6.2.0',
-    apkSizeLabel: '~9,2 MB',
+    version: '6.3.0',
+    apkSizeLabel: '~9,3 MB',
     apkUrl: 'downloads/SenaiVest.apk',
-    apkFileName: 'SenaiVest-v6.2.0.apk',
+    apkFileName: 'SenaiVest-v6.3.0.apk',
     // Quando publicar na Google Play Store, preencha abaixo:
     // ex.: 'https://play.google.com/store/apps/details?id=br.com.senaivest.app'
     playStoreUrl: ''

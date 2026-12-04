@@ -9,12 +9,12 @@
     <script>
         if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
             location.replace('https://' + location.hostname + location.pathname + location.search + location.hash);
-        } else if (location.hostname.indexOf('senaivest') !== -1 && location.search.indexOf('v=6.2') === -1) {
+        } else if (location.hostname.indexOf('senaivest') !== -1 && location.search.indexOf('v=6.3') === -1) {
             try {
-                if (sessionStorage.getItem('sv_cache_v62') !== '1') {
-                    sessionStorage.setItem('sv_cache_v62', '1');
+                if (sessionStorage.getItem('sv_cache_v63') !== '1') {
+                    sessionStorage.setItem('sv_cache_v63', '1');
                     var sep = location.search ? '&' : '?';
-                    location.replace(location.pathname + location.search + sep + 'v=6.2' + location.hash);
+                    location.replace(location.pathname + location.search + sep + 'v=6.3' + location.hash);
                 }
             } catch (e) {}
         }
@@ -78,7 +78,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     
-    <link rel="stylesheet" href="style.css?v=6.2">
+    <link rel="stylesheet" href="style.css?v=6.3">
+    <link rel="stylesheet" href="app-shell.css?v=6.3">
 </head>
 <body>
     <!-- Floating Toast Notifications -->
@@ -311,6 +312,37 @@
 
         <!-- Main Content Area -->
         <main class="main-content">
+            <!-- App-First Native Top Bar (Celular & Aplicativo Android) -->
+            <div id="sv-app-topbar" class="sv-app-topbar">
+                <div class="sv-topbar-left">
+                    <button type="button" id="sv-topbar-back-btn" class="sv-topbar-back-btn" onclick="window.SenaiVestAppShell && window.SenaiVestAppShell.goBack()" title="Voltar" aria-label="Voltar" style="display: none;">
+                        <span class="material-icons-outlined">arrow_back</span>
+                    </button>
+                    <div id="sv-topbar-brand-badge" class="sv-topbar-brand-badge">
+                        <img src="logo.png" alt="SenaiVest">
+                    </div>
+                    <div class="sv-topbar-titles">
+                        <div id="sv-topbar-title" class="sv-topbar-title">SenaiVest</div>
+                        <div class="sv-topbar-subtitle">
+                            <span id="sv-topbar-status-dot" class="sv-status-dot"></span>
+                            <span id="sv-topbar-role-label">Laboratório SENAI</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sv-topbar-actions">
+                    <button type="button" class="sv-topbar-icon-btn" onclick="window.SenaiVestAppShell && window.SenaiVestAppShell.toggleSearch()" title="Buscar" aria-label="Buscar">
+                        <span class="material-icons-outlined" style="font-size: 21px;">search</span>
+                    </button>
+                    <button type="button" class="sv-topbar-icon-btn" onclick="if(typeof abrirChatInstitucional==='function') abrirChatInstitucional();" title="Chat Institucional" aria-label="Chat Institucional">
+                        <span class="material-icons-outlined" style="font-size: 20px;">chat_bubble_outline</span>
+                        <span id="sv-topbar-chat-badge" class="sv-topbar-badge">0</span>
+                    </button>
+                    <button type="button" id="sv-topbar-avatar-btn" class="sv-topbar-avatar-btn" onclick="window.SenaiVestAppShell && window.SenaiVestAppShell.openModule('view-perfil')" title="Meu Perfil" aria-label="Meu Perfil">
+                        SV
+                    </button>
+                </div>
+            </div>
+
             <header class="top-header">
                 <button type="button" id="btn-mobile-menu" class="mobile-menu-btn" onclick="window.toggleMenuMobile()" title="Abrir Abas do Portal">
                     <span class="material-icons-outlined">menu</span>
@@ -322,6 +354,9 @@
                     <div id="search-results-dropdown" style="display:none; position:absolute; top: 100%; left: 0; width: 100%; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: var(--shadow-md); z-index: 1000; max-height: 400px; overflow-y: auto; margin-top: 8px;">
                     </div>
                 </div>
+                <button type="button" class="sv-search-close-btn" onclick="window.SenaiVestAppShell && window.SenaiVestAppShell.closeSearch()" title="Fechar busca" aria-label="Fechar busca">
+                    <span class="material-icons-outlined">close</span>
+                </button>
                 <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
                     <!-- Botão Novidades / Atualização Edição 2026.2 (v6.2) -->
                     <button type="button" class="btn-top-novidades" onclick="window.abrirModalNovidades()" title="Ver O Que Há de Novo nesta Atualização (v6.2)" style="background: linear-gradient(135deg, #0b2341 0%, #1e40af 100%); color: #fde047; border: 1.5px solid #38bdf8; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(11,35,65,0.18); transition: transform 0.15s ease;">
@@ -2553,12 +2588,17 @@
                     </div>
                 </div>
 
+                <!-- Hub "Mais" Sistematizado por Categorias (App Mobile & APK) -->
+                <div id="view-app-hub" class="view"></div>
+
             </div>
             <!-- Rodapé Oficial SenaiVest (Simplificado & Elegante) -->
             <footer class="app-official-footer" style="margin-top: 24px; padding: 14px 20px; text-align: center; border-top: 1px solid var(--border-color); background: transparent; color: #64748b; font-size: 12px; font-weight: 600;">
                 &copy; 2026 SenaiVest &bull; Todos os direitos reservados.
             </footer>
             <nav id="aluno-mobile-bottom-nav" class="aluno-mobile-bottom-nav"></nav>
+            <!-- Barra de Navegação Inferior Unificada (Coordenação, Professor e Aluno) -->
+            <nav id="sv-app-bottom-nav" class="sv-app-bottom-nav" aria-label="Navegação Principal do Aplicativo"></nav>
         </main>
     </div>
 
@@ -4206,9 +4246,10 @@
         </div>
     </div>
 
-    <script src="script.js?v=6.2"></script>
-    <script src="android-bridge.js?v=6.2"></script>
-    <script src="app-download.js?v=6.2"></script>
+    <script src="script.js?v=6.3"></script>
+    <script src="app-shell.js?v=6.3"></script>
+    <script src="android-bridge.js?v=6.3"></script>
+    <script src="app-download.js?v=6.3"></script>
 
     <!-- Modal Oficial de Autenticação & Cadastro Google (Com Validação Real Google DNS) -->
     <div id="modal-google-auth-senaivest" class="modal">
@@ -5163,7 +5204,7 @@
                     </div>
                     <h3 style="margin: 0; font-size: 19px; font-weight: 800; color: #ffffff;">Baixar SenaiVest no Celular</h3>
                     <div id="app-modal-version-badge" style="font-size: 12px; color: #cbd5e1; margin-top: 3px;">
-                        v6.2.0 • Android 6.0+ • ~9,2 MB
+                        v6.3.0 • Android 6.0+ • ~9,3 MB
                     </div>
                 </div>
             </div>
@@ -5199,7 +5240,7 @@
                         </li>
                         <li>
                             <span class="app-step-num">2</span>
-                            <span>Abra o arquivo <code>SenaiVest-v6.2.0.apk</code> na barra de notificações ou na pasta <em>Downloads</em>.</span>
+                            <span>Abra o arquivo <code>SenaiVest-v6.3.0.apk</code> na barra de notificações ou na pasta <em>Downloads</em>.</span>
                         </li>
                         <li>
                             <span class="app-step-num">3</span>
