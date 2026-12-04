@@ -21,7 +21,8 @@ const MIME_TYPES = {
     '.mp3': 'audio/mpeg',
     '.wav': 'audio/wav',
     '.ogg': 'audio/ogg',
-    '.pdf': 'application/pdf'
+    '.pdf': 'application/pdf',
+    '.apk': 'application/vnd.android.package-archive'
 };
 
 const server = http.createServer((req, res) => {

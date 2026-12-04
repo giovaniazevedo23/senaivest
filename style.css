@@ -4378,5 +4378,255 @@ body.portal-aluno-ativo #prof-atraso-banner-container {
     z-index: 10 !important;
 }
 
+/* ========================================================================= */
+/* NOTIFICAÇÃO E CENTRAL DE DOWNLOAD DO APP ANDROID SENAIVEST                */
+/* ========================================================================= */
+html.capacitor-android #app-download-notif,
+html.capacitor-android #btn-top-baixar-app {
+    display: none !important;
+}
 
+.btn-top-app {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    color: #92400e;
+    border: 1.5px solid #f59e0b;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 2px 6px rgba(180, 140, 78, 0.16);
+}
+.btn-top-app:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(180, 140, 78, 0.28);
+}
 
+.app-download-notif {
+    position: fixed;
+    right: 22px;
+    bottom: -220px;
+    width: 390px;
+    max-width: calc(100vw - 24px);
+    background: linear-gradient(135deg, #0b2341 0%, #143663 100%);
+    color: #ffffff;
+    border: 1.5px solid rgba(201, 162, 94, 0.55);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 18px 40px rgba(11, 35, 65, 0.35);
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+.app-download-notif.show {
+    bottom: 22px;
+    opacity: 1;
+    pointer-events: auto;
+}
+.app-notif-logo {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+.app-notif-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.app-notif-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.app-notif-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fde68a;
+    margin-bottom: 2px;
+}
+.app-notif-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+}
+.app-notif-desc {
+    margin: 3px 0 9px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.38;
+}
+.app-notif-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.app-notif-btn-primary {
+    background: linear-gradient(135deg, #c9a25e 0%, #b58c4e 100%);
+    color: #0b2341;
+    border: none;
+    border-radius: 9px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 10px rgba(201, 162, 94, 0.32);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.app-notif-btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+.app-notif-btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.app-notif-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+.app-notif-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+#modal-baixar-app .modal-content {
+    max-width: 540px;
+    width: 94%;
+    max-height: 90vh;
+    padding: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+#modal-baixar-app .app-modal-body {
+    overflow-y: auto;
+    padding: 20px 22px 22px;
+    background: #ffffff;
+}
+.app-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 152px;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.app-modal-qr-box {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+#app-modal-qrcode img,
+#app-modal-qrcode canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+}
+.app-steps-list {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.app-steps-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.45;
+}
+.app-step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0b2341;
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+@media (max-width: 768px) {
+    .btn-top-app {
+        padding: 6px !important;
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+    }
+    .btn-top-app .app-btn-label {
+        display: none !important;
+    }
+    .app-download-notif {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        padding: 12px 14px;
+    }
+    .app-download-notif.show {
+        bottom: 14px;
+    }
+    .app-modal-grid {
+        grid-template-columns: 1fr;
+    }
+    .app-modal-qr-box {
+        display: none;
+    }
+}

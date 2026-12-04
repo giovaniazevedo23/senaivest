@@ -1,4 +1,16 @@
 node_modules/
+www/
 *.py
 .DS_Store
 Thumbs.db
+
+# Android / Capacitor build artifacts & signing secrets
+android/local.properties
+android/keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+*.jks
+*.keystore
+

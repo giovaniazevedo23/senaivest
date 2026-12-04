@@ -4,7 +4,14 @@
   "description": "SenaiVest 2.0 - Sistema Integrado de Gestão Laboratorial e Controle de Estoque",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "web:prepare": "node scripts/prepare-www.js",
+    "cap:sync": "npm run web:prepare && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run cap:sync && cd android && ./gradlew assembleDebug && cd .. && node scripts/copy-apk.js",
+    "android:apk:release": "npm run cap:sync && cd android && ./gradlew assembleRelease && cd .. && node scripts/copy-apk.js",
+    "android:publish-apk": "node scripts/copy-apk.js",
+    "android:bundle": "npm run cap:sync && cd android && ./gradlew bundleRelease"
   },
   "keywords": [
     "senaivest",
@@ -14,5 +21,15 @@
     "estoque"
   ],
   "author": "SenaiVest",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
 }

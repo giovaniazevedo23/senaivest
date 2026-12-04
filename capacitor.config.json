@@ -1,0 +1,43 @@
+{
+  "appId": "br.com.senaivest.app",
+  "appName": "SenaiVest",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "senaivest.com.br",
+      "*.senaivest.com.br",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.google.com",
+      "*.gstatic.com",
+      "script.google.com",
+      "script.googleusercontent.com",
+      "dns.google"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#ffffff",
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 300,
+      "backgroundColor": "#ffffff",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false,
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#0b2341"
+    }
+  }
+}
