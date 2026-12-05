@@ -2309,6 +2309,28 @@ function renderProcessos() {
     if (!grid) return;
     grid.innerHTML = '';
 
+    const isCoordView = !!(typeof currentUser !== 'undefined' && currentUser && String(currentUser.role || '').toLowerCase().includes('coord'));
+
+    // Adaptar cabeçalho e abas: Coordenação vê painel de Auditoria (sem criar boletim), Professor vê Meus Boletins
+    const tituloEl = document.getElementById('boletins-view-titulo');
+    const subEl = document.getElementById('boletins-view-subtitulo');
+    const novoBtnWrap = document.getElementById('boletins-header-novo-wrap');
+    const tabNovoBtn = document.getElementById('tab-btn-boletim-novo');
+    const tabListaLbl = document.getElementById('tab-btn-boletim-lista-label');
+    if (isCoordView) {
+        if (tituloEl) tituloEl.textContent = 'Auditoria e Avaliação de Boletins';
+        if (subEl) subEl.textContent = 'Avalie todos os boletins enviados pelos professores, altere o status e registre o parecer do que foi ou está sendo feito.';
+        if (novoBtnWrap) novoBtnWrap.style.display = 'none';
+        if (tabNovoBtn) tabNovoBtn.style.display = 'none';
+        if (tabListaLbl) tabListaLbl.textContent = 'Todos os Boletins';
+    } else {
+        if (tituloEl) tituloEl.textContent = 'Meus Boletins & Ocorrências';
+        if (subEl) subEl.textContent = 'Registre ocorrências e acompanhe em tempo real o status e o retorno da Coordenação.';
+        if (novoBtnWrap) novoBtnWrap.style.display = 'flex';
+        if (tabNovoBtn) tabNovoBtn.style.display = 'inline-flex';
+        if (tabListaLbl) tabListaLbl.textContent = 'Meus Boletins';
+    }
+
     // Sincronizar com localStorage se existir
     const salvos = localStorage.getItem('senaivest_processos');
     if (salvos) {
@@ -2385,11 +2407,20 @@ function renderProcessos() {
                     </div>
                 </div>
 
-                <div style="background: #f8f9fa; border-radius: 10px; padding: 14px; margin-bottom: 16px; border: 1px solid #f0f0f0;">
+                <div style="background: #f8f9fa; border-radius: 10px; padding: 14px; margin-bottom: 12px; border: 1px solid #f0f0f0;">
                     <div style="font-size: 13.5px; color: var(--text-primary); line-height: 1.5; font-weight: 500;">
                         <strong>Relato:</strong> ${p.detalhe || p.descricaoSucinta || 'Sem descrição'}
                     </div>
                 </div>
+
+                ${p.parecerCoordenacao ? `
+                    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #0b2341; border-radius:10px; padding:11px 13px; margin-bottom:14px;">
+                        <div style="font-size:11px; font-weight:800; color:#0b2341; text-transform:uppercase; margin-bottom:3px;">
+                            Retorno da Coordenação ${p.avaliadoPor ? `• ${p.avaliadoPor}` : ''} ${p.avaliadoEm ? `(${p.avaliadoEm})` : ''}
+                        </div>
+                        <div style="font-size:13px; color:#1e293b; line-height:1.45;">${p.parecerCoordenacao}</div>
+                    </div>
+                ` : ''}
 
                 <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color);" onclick="event.stopPropagation()">
                     <div>
@@ -2404,7 +2435,7 @@ function renderProcessos() {
                             <span class="material-icons-outlined" style="font-size:16px;">chat</span> Chat
                         </button>
                         <button onclick="abrirDetalhesBoletim('${p.id}')" style="background: var(--primary-color); color: white; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
-                            Ver Detalhes
+                            ${isCoordView ? 'Avaliar / Parecer' : 'Ver Detalhes'}
                         </button>
                     </div>
                 </div>
@@ -5071,7 +5102,83 @@ window.abrirDetalhesBoletim = function(id) {
         }
     }
 
+    // Preencher Parecer & Providências da Coordenação (editável para Coordenação, somente-leitura para Professor)
+    const isCoordModal = !!(typeof currentUser !== 'undefined' && currentUser && String(currentUser.role || '').toLowerCase().includes('coord'));
+    const editorWrap = document.getElementById('md-bol-coord-editor-wrap');
+    const profView = document.getElementById('md-bol-prof-parecer-view');
+    const parecerInp = document.getElementById('md-bol-parecer-coord-input');
+    const metaEl = document.getElementById('md-bol-avaliador-meta');
+
+    if (metaEl) {
+        metaEl.textContent = b.avaliadoPor ? `Última atualização: ${b.avaliadoPor}${b.avaliadoEm ? ' • ' + b.avaliadoEm : ''}` : 'Ainda não avaliado pela Coordenação';
+    }
+    if (isCoordModal) {
+        if (editorWrap) editorWrap.style.display = 'block';
+        if (profView) profView.style.display = 'none';
+        if (parecerInp) parecerInp.value = b.parecerCoordenacao || '';
+    } else {
+        if (editorWrap) editorWrap.style.display = 'none';
+        if (profView) {
+            profView.style.display = 'block';
+            profView.innerHTML = b.parecerCoordenacao
+                ? `<div style="white-space:pre-line;">${b.parecerCoordenacao}</div>`
+                : '<span style="color:#64748b;">Aguardando avaliação e retorno da Coordenação.</span>';
+        }
+    }
+
     openModal('detalhe-boletim-modal');
+};
+
+window.salvarAvaliacaoBoletimCoord = function() {
+    if (!boletimEmVisualizacao) return;
+    const isCoordAudit = !!(typeof currentUser !== 'undefined' && currentUser && String(currentUser.role || '').toLowerCase().includes('coord'));
+    if (!isCoordAudit) return;
+
+    const sel = document.getElementById('md-bol-status-select');
+    const inp = document.getElementById('md-bol-parecer-coord-input');
+    const novoStatus = sel ? sel.value : (boletimEmVisualizacao.status || 'Em Análise');
+    const parecerTexto = inp ? inp.value.trim() : '';
+    const avaliador = (currentUser && currentUser.nome) ? currentUser.nome : 'Coordenação';
+    const avaliadoEm = new Date().toLocaleString('pt-BR');
+
+    boletimEmVisualizacao.status = novoStatus;
+    boletimEmVisualizacao.parecerCoordenacao = parecerTexto;
+    boletimEmVisualizacao.avaliadoPor = avaliador;
+    boletimEmVisualizacao.avaliadoEm = avaliadoEm;
+
+    if (db && boletimEmVisualizacao.id) {
+        db.collection('boletins').doc(String(boletimEmVisualizacao.id)).set({
+            status: novoStatus,
+            parecerCoordenacao: parecerTexto,
+            avaliadoPor: avaliador,
+            avaliadoEm: avaliadoEm
+        }, { merge: true }).catch(console.warn);
+
+        // Emitir notificação em tempo real para o professor que abriu o boletim
+        db.collection('notificacoes').add({
+            titulo: `Boletim ${boletimEmVisualizacao.id} atualizado: ${novoStatus}`,
+            mensagem: parecerTexto
+                ? `Parecer da Coordenação (${avaliador}): ${parecerTexto}`
+                : `A Coordenação (${avaliador}) alterou o status do seu boletim para "${novoStatus}".`,
+            destinatario: boletimEmVisualizacao.autor || 'Professor',
+            tipo: 'boletim',
+            timestamp: Date.now(),
+            data: avaliadoEm
+        }).catch(() => {});
+    }
+
+    localStorage.setItem('senaivest_processos', JSON.stringify(mockProcessos));
+    renderProcessos();
+
+    const metaEl = document.getElementById('md-bol-avaliador-meta');
+    if (metaEl) metaEl.textContent = `Última atualização: ${avaliador} • ${avaliadoEm}`;
+
+    if (typeof window.mostrarToast === 'function') {
+        window.mostrarToast('Avaliação Salva', `Boletim ${boletimEmVisualizacao.id} atualizado (${novoStatus}) e professor notificado.`, 'success');
+    } else {
+        alert(`Avaliação salva! Status: ${novoStatus}`);
+    }
+    closeModal('detalhe-boletim-modal');
 };
 
 window.alterarStatusBoletimModal = function(novoStatus) {
