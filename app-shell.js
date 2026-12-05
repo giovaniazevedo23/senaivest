@@ -1543,11 +1543,6 @@
       '<div class="sv-hub-section">' +
         '<div class="sv-hub-section-title">Aplicativo & Conta</div>' +
         '<div class="sv-hub-list">' +
-          '<button type="button" class="sv-hub-item" onclick="if(typeof window.abrirModalNovidades===\'function\') window.abrirModalNovidades();">' +
-            '<span class="sv-hub-item-icon" style="background:#eef2ff; color:#3730a3;"><span class="material-icons-outlined">auto_awesome</span></span>' +
-            '<div class="sv-hub-item-text"><div class="sv-hub-item-title">Novidades 2026.2</div><div class="sv-hub-item-sub">Ver melhorias desta versão</div></div>' +
-            '<span class="material-icons-outlined sv-hub-item-chevron">chevron_right</span>' +
-          '</button>' +
           '<button type="button" class="sv-hub-item" onclick="if(typeof window.abrirModalFeedback===\'function\') window.abrirModalFeedback();">' +
             '<span class="sv-hub-item-icon" style="background:#ecfdf5; color:#059669;"><span class="material-icons-outlined">rate_review</span></span>' +
             '<div class="sv-hub-item-text"><div class="sv-hub-item-title">Enviar Feedback</div><div class="sv-hub-item-sub">Sugestões ou relatos direto para a equipe</div></div>' +

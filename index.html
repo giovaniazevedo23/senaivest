@@ -78,8 +78,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     
-    <link rel="stylesheet" href="style.css?v=6.6">
-    <link rel="stylesheet" href="app-shell.css?v=6.6">
+    <link rel="stylesheet" href="style.css?v=6.7">
+    <link rel="stylesheet" href="app-shell.css?v=6.7">
 </head>
 <body>
     <!-- Floating Toast Notifications -->
@@ -358,13 +358,6 @@
                     <span class="material-icons-outlined">close</span>
                 </button>
                 <div class="header-actions" style="display:flex; align-items:center; gap:8px;">
-                    <!-- Botão Novidades / Atualização Edição 2026.2 (v6.2) -->
-                    <button type="button" class="btn-top-novidades" onclick="window.abrirModalNovidades()" title="Ver O Que Há de Novo nesta Atualização (v6.2)" style="background: linear-gradient(135deg, #0b2341 0%, #1e40af 100%); color: #fde047; border: 1.5px solid #38bdf8; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(11,35,65,0.18); transition: transform 0.15s ease;">
-                        <span class="material-icons-outlined" style="font-size: 16px; color: #fde047;">auto_awesome</span>
-                        <span class="novidades-btn-label">Novidades 2026.2</span>
-                        <span id="badge-novidade-pulsing" style="width: 7px; height: 7px; border-radius: 50%; background: #ef4444; display: inline-block;"></span>
-                    </button>
-
                     <!-- Botão Feedback & Sugestões (Envio Direto por E-mail) -->
                     <button type="button" class="btn-top-feedback" onclick="window.abrirModalFeedback()" title="Enviar Feedback ou Sugestão de Melhoria" style="background: #f0fdf4; color: #065f46; border: 1.5px solid #86efac; border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: transform 0.15s ease;">
                         <span class="material-icons-outlined" style="font-size: 16px; color: #10b981;">rate_review</span>
@@ -467,6 +460,9 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- 0. CRONOGRAMA OPERACIONAL DO DOCENTE (1. Plano -> 2. Bipar -> 3. Devolver) -->
+                    <div id="prof-cronograma-fluxo" class="sv-cronograma-bar"></div>
 
                     <!-- 1. CONSULTA INSTANTÂNEA DE ALMOXARIFADO / ESTOQUE -->
                     <div class="prof-stock-widget">
@@ -4349,8 +4345,8 @@
     </div>
 
     <script src="script.js?v=6.4"></script>
-    <script src="app-shell.js?v=6.6"></script>
-    <script src="android-bridge.js?v=6.6"></script>
+    <script src="app-shell.js?v=6.7"></script>
+    <script src="android-bridge.js?v=6.7"></script>
     <script src="app-download.js?v=6.4"></script>
 
     <!-- Modal Oficial de Autenticação & Cadastro Google (Com Validação Real Google DNS) -->

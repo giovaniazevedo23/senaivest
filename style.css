@@ -5287,3 +5287,128 @@ html.capacitor-android #btn-top-baixar-app {
     color: #dc2626;
     border-color: #fecaca;
 }
+
+/* =========================================================================
+   SENAIVEST v6.7 — CRONOGRAMA OPERACIONAL (1. PLANO -> 2. BIPAR -> 3. DEVOLVER)
+   ========================================================================= */
+.sv-cronograma-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    overflow-x: auto;
+}
+
+.sv-crono-step {
+    flex: 1 1 0;
+    min-width: 140px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+}
+
+.sv-crono-step:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.sv-crono-step.active {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.sv-crono-step.done {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.sv-crono-step.warn {
+    border-color: #fcd34d;
+    background: #fffbeb;
+}
+
+.sv-crono-step.alert {
+    border-color: #fca5a5;
+    background: #fef2f2;
+}
+
+.sv-crono-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0b2341;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sv-crono-step.done .sv-crono-num { background: #15803d; }
+.sv-crono-step.warn .sv-crono-num { background: #d97706; }
+.sv-crono-step.alert .sv-crono-num { background: #dc2626; }
+
+.sv-crono-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sv-crono-text strong {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0b2341;
+    line-height: 1.2;
+}
+
+.sv-crono-text small {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sv-crono-step.alert .sv-crono-text small { color: #b91c1c; font-weight: 800; }
+
+.sv-crono-arrow {
+    color: #94a3b8;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.sv-stock-scan-btn.return {
+    background: #d97706;
+}
+
+.sv-stock-scan-btn.overdue {
+    background: #dc2626;
+}
+
+@media (max-width: 640px) {
+    .sv-cronograma-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 10px;
+    }
+    .sv-crono-arrow {
+        display: none;
+    }
+}

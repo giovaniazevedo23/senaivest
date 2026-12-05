@@ -9367,6 +9367,9 @@ window.renderDiarioHistoricoAulas = function() {
     }
 
     container.innerHTML = html;
+    if (typeof window.renderCronogramaFluxoProf === 'function') {
+        window.renderCronogramaFluxoProf();
+    }
 };
 
 window.renderDiarioBancadasAlocacao = function() {
@@ -18250,6 +18253,10 @@ window.filtrarEstoqueRapidoProfessor = function(query) {
     const mostrarTodos = !!q || !!window._svEstoqueRapidoExpanded || filtrados.length <= limitePadrao;
     const visiveis = mostrarTodos ? filtrados : filtrados.slice(0, limitePadrao);
 
+    const permBipar = typeof window.obterMateriaisLiberadosParaBipar === 'function'
+        ? window.obterMateriaisLiberadosParaBipar()
+        : { isCoord: true, liberadoLivre: true, codigosLiberados: new Set(), mapaStatus: {} };
+
     let html = visiveis.map(m => {
         const isBorrowed = m.almoxOrigem && m.almoxAtual && (m.almoxOrigem !== m.almoxAtual);
         const cod = m.cod || m.codigo || 'MAT-001';
@@ -18259,6 +18266,18 @@ window.filtrarEstoqueRapidoProfessor = function(query) {
         const qtdClass = qtdNum <= 5 ? 'critical' : (qtdNum <= 12 ? 'low' : 'ok');
         const qtdAvariada = parseFloat(m.qtdAvariada) || 0;
         const reservas = Array.isArray(m.registrosCard) ? m.registrosCard.filter(r => r && !r.regularizado && r.aguardandoLeituraBarras) : [];
+
+        const statusItem = permBipar.mapaStatus && permBipar.mapaStatus[cod];
+        const podeBipar = permBipar.liberadoLivre || !!statusItem;
+        const modoBtn = (statusItem && (statusItem.fase === 'devolucao' || statusItem.fase === 'atrasado')) ? 'devolucao_sala' : 'saida_aula';
+        const labelBtn = permBipar.liberadoLivre
+            ? 'Bipar'
+            : (statusItem && statusItem.fase === 'atrasado'
+                ? 'Devolver!'
+                : (statusItem && statusItem.fase === 'devolucao' ? 'Devolver' : 'Bipar'));
+        const btnToneClass = (statusItem && statusItem.fase === 'atrasado')
+            ? ' overdue'
+            : ((statusItem && statusItem.fase === 'devolucao') ? ' return' : '');
 
         const flags = [];
         if (reservas.length > 0) flags.push(`<span class="sv-stock-flag warn">⏳ ${reservas.length} reserva</span>`);
@@ -18278,10 +18297,12 @@ window.filtrarEstoqueRapidoProfessor = function(query) {
                 </div>
                 <div class="sv-stock-row-right">
                     <span class="sv-stock-qty ${qtdClass}">${m.qtd} un.</span>
-                    <button type="button" class="sv-stock-scan-btn" onclick="event.stopPropagation(); window.abrirModalLeitorCodigoBarras('${safeCod}', 'saida_aula')" title="Ler código / dar baixa">
-                        <span class="material-icons-outlined">qr_code_scanner</span>
-                        <span>Bipar</span>
-                    </button>
+                    ${podeBipar ? `
+                        <button type="button" class="sv-stock-scan-btn${btnToneClass}" onclick="event.stopPropagation(); window.abrirModalLeitorCodigoBarras('${safeCod}', '${modoBtn}')" title="${labelBtn}">
+                            <span class="material-icons-outlined">qr_code_scanner</span>
+                            <span>${labelBtn}</span>
+                        </button>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -18301,6 +18322,9 @@ window.filtrarEstoqueRapidoProfessor = function(query) {
     }
 
     container.innerHTML = html;
+    if (typeof window.renderCronogramaFluxoProf === 'function') {
+        window.renderCronogramaFluxoProf();
+    }
 };
 
 // Inicializar padronização de códigos de barras e atualizar telas ao carregar o sistema
@@ -18466,7 +18490,158 @@ window.tocarBeepScanner = function() {
     } catch (e) {}
 };
 
-// 3. Processar Leitura Instantânea: Identifica o material no Banco de Dados e já dá a saída/baixa!
+// 3. Controle de Permissão de Bipagem Vinculado ao Plano de Aula & Cronograma (v6.7)
+window.obterMateriaisLiberadosParaBipar = function() {
+    const roleRaw = String((typeof currentUser !== 'undefined' && currentUser && currentUser.role) ? currentUser.role : '').toLowerCase();
+    const isCoord = roleRaw.indexOf('coord') !== -1;
+    const userId = String((typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '').toUpperCase().trim();
+    const userNome = String((typeof currentUser !== 'undefined' && currentUser && currentUser.nome) ? currentUser.nome : '').toLowerCase().trim();
+
+    const mats = (Array.isArray(window.mockMateriais) ? window.mockMateriais : []).filter(m => m && !m.isCardAlocadoTemporario);
+    const planos = Array.isArray(window.mockPlanos) ? window.mockPlanos : [];
+    const controleAtrasos = Array.isArray(window.planosAulasControle) ? window.planosAulasControle : [];
+
+    const codigosLiberados = new Set();
+    const mapaStatus = {};
+    const listaLiberados = [];
+
+    function registrarItem(cod, nome, fase, tema, planoId) {
+        if (!cod) return;
+        const prio = { atrasado: 3, devolucao: 2, retirada: 1 };
+        const existente = mapaStatus[cod];
+        if (!existente || (prio[fase] || 0) >= (prio[existente.fase] || 0)) {
+            mapaStatus[cod] = { cod, nome: nome || cod, fase, tema: tema || 'Plano de Aula', planoId: planoId || '' };
+        }
+        codigosLiberados.add(cod);
+    }
+
+    // 1. Aulas com devolução atrasada (mantém bipagem de retorno liberada + alerta!)
+    const atrasados = controleAtrasos.filter(p => {
+        if (!p || p.status !== 'atrasado') return false;
+        if (typeof window.isRegistroTransferenciaSimplesSemAula === 'function' && window.isRegistroTransferenciaSimplesSemAula(p)) return false;
+        if (isCoord) return true;
+        const pId = String(p.professorId || '').toUpperCase().trim();
+        const pNome = String(p.professorNome || p.professor || '').toLowerCase().trim();
+        return !userId || !pId || pId === userId || (userNome && pNome && pNome.indexOf(userNome.split(' ')[0]) !== -1);
+    });
+
+    atrasados.forEach(p => {
+        const txt = String(p.materiaisTexto || '').toLowerCase();
+        mats.forEach(m => {
+            const cod = m.cod || m.codigo;
+            const n = String(m.nome || '').toLowerCase();
+            if (cod && ((txt && n && txt.indexOf(n) !== -1) || (Array.isArray(m.registrosCard) && m.registrosCard.some(r => r && !r.regularizado && r.planoId === p.id)))) {
+                registrarItem(cod, m.nome, 'atrasado', p.tema || p.tituloCompletoPlano || 'Devolução pendente', p.id);
+            }
+        });
+    });
+
+    // 2. Registros em aberto nos cards dos materiais (reservas aguardando retirada ou materiais em uso aguardando devolução)
+    mats.forEach(m => {
+        const cod = m.cod || m.codigo;
+        if (!cod || !Array.isArray(m.registrosCard)) return;
+        m.registrosCard.forEach(r => {
+            if (!r || r.regularizado) return;
+            const rId = String(r.professorId || '').toUpperCase().trim();
+            const rNome = String(r.professorNome || '').toLowerCase().trim();
+            const pertence = isCoord || !userId || !rId || rId === userId || (userNome && rNome && rNome.indexOf(userNome.split(' ')[0]) !== -1);
+            if (!pertence) return;
+            const fase = r.aguardandoLeituraBarras ? 'retirada' : 'devolucao';
+            registrarItem(cod, m.nome, fase, r.temaAula || 'Plano de Aula', r.planoId || '');
+        });
+    });
+
+    // 3. Planos de Aula ativos do professor (insumos planejados para a aula)
+    const planosAtivos = planos.filter(p => {
+        if (!p) return false;
+        const st = String(p.status || '').toLowerCase();
+        if (st === 'concluído' || st === 'concluido' || st === 'cancelado' || st === 'devolvido') return false;
+        if (isCoord) return true;
+        const pId = String(p.professorId || '').toUpperCase().trim();
+        const pNome = String(p.professor || p.professorNome || '').toLowerCase().trim();
+        return !userId || !pId || pId === userId || (userNome && pNome && pNome.indexOf(userNome.split(' ')[0]) !== -1);
+    });
+
+    planosAtivos.forEach(p => {
+        const itens = Array.isArray(p.materiais) ? p.materiais : (Array.isArray(p.insumos) ? p.insumos : []);
+        itens.forEach(it => {
+            const cod = typeof it === 'string' ? it : (it.cod || it.codigo || '');
+            const nomeIt = typeof it === 'string' ? it : (it.nome || it.material || '');
+            let matMatch = mats.find(m => (cod && (m.cod === cod || m.codigo === cod)) || (nomeIt && String(m.nome || '').toLowerCase() === String(nomeIt).toLowerCase()));
+            if (matMatch) {
+                registrarItem(matMatch.cod || matMatch.codigo, matMatch.nome, 'retirada', p.tema || p.titulo || 'Plano de Aula', p.id || '');
+            }
+        });
+    });
+
+    Object.keys(mapaStatus).forEach(k => listaLiberados.push(mapaStatus[k]));
+
+    const totalRetirada = listaLiberados.filter(i => i.fase === 'retirada').length;
+    const totalDevolucao = listaLiberados.filter(i => i.fase === 'devolucao').length;
+    const totalAtrasados = atrasados.length + listaLiberados.filter(i => i.fase === 'atrasado').length;
+
+    return {
+        isCoord,
+        liberadoLivre: isCoord,
+        codigosLiberados,
+        mapaStatus,
+        listaLiberados,
+        totalPlanosAtivos: planosAtivos.length,
+        totalRetirada,
+        totalDevolucao,
+        totalAtrasados
+    };
+};
+
+window.renderCronogramaFluxoProf = function() {
+    const el = document.getElementById('prof-cronograma-fluxo');
+    if (!el) return;
+    const p = window.obterMateriaisLiberadosParaBipar();
+    const totalLiberados = p.listaLiberados.length;
+    const temPendente = (p.totalDevolucao + p.totalAtrasados) > 0;
+    const temAtraso = p.totalAtrasados > 0;
+
+    el.innerHTML = `
+        <button type="button" class="sv-crono-step ${p.totalPlanosAtivos > 0 ? 'done' : 'active'}" onclick="openPlanoModal()">
+            <span class="sv-crono-num">1</span>
+            <span class="sv-crono-text">
+                <strong>Plano de Aula</strong>
+                <small>${p.totalPlanosAtivos > 0 ? `${p.totalPlanosAtivos} ativo(s)` : 'Registrar aula'}</small>
+            </span>
+        </button>
+        <span class="material-icons-outlined sv-crono-arrow">chevron_right</span>
+        <button type="button" class="sv-crono-step ${totalLiberados > 0 ? 'active' : ''}" onclick="${totalLiberados > 0 ? "window.abrirModalLeitorCodigoBarras()" : "openPlanoModal()"}">
+            <span class="sv-crono-num">2</span>
+            <span class="sv-crono-text">
+                <strong>Bipar Materiais</strong>
+                <small>${totalLiberados > 0 ? `${totalLiberados} liberado(s)` : 'Bloqueado sem plano'}</small>
+            </span>
+        </button>
+        <span class="material-icons-outlined sv-crono-arrow">chevron_right</span>
+        <button type="button" class="sv-crono-step ${temAtraso ? 'alert' : (temPendente ? 'warn' : 'done')}" onclick="${temAtraso && typeof window.abrirDevolucaoAtrasoModal === 'function' ? "window.abrirDevolucaoAtrasoModal()" : "window.abrirModalLeitorCodigoBarras(null, 'devolucao_sala')"}">
+            <span class="sv-crono-num">3</span>
+            <span class="sv-crono-text">
+                <strong>Devolução</strong>
+                <small>${temAtraso ? 'Atrasada — devolver' : (temPendente ? `${p.totalDevolucao} em uso` : 'Tudo em dia ✔')}</small>
+            </span>
+        </button>
+    `;
+};
+
+window.coordBiparRetornoAtraso = function(planoId) {
+    window.planoAtrasoRetornoCoordAtual = planoId || null;
+    const lista = Array.isArray(window.planosAulasControle) ? window.planosAulasControle : [];
+    const plano = lista.find(p => p && p.id === planoId);
+    let codAlvo = null;
+    if (plano && Array.isArray(window.mockMateriais)) {
+        const txt = String(plano.materiaisTexto || '').toLowerCase();
+        const mMatch = window.mockMateriais.find(m => m && !m.isCardAlocadoTemporario && ((txt && m.nome && txt.indexOf(String(m.nome).toLowerCase()) !== -1) || (Array.isArray(m.registrosCard) && m.registrosCard.some(r => r && !r.regularizado && r.planoId === planoId))));
+        if (mMatch) codAlvo = mMatch.cod || mMatch.codigo;
+    }
+    window.abrirModalLeitorCodigoBarras(codAlvo, 'devolucao_sala');
+};
+
+// 3.B Processar Leitura Instantânea: Identifica o material no Banco de Dados e respeita o Plano de Aula!
 window.ultimoRegistroBarcodeConfirmado = null;
 
 window.processarLeituraInstantaneaCodigoBarras = function(codigoLido, modoForcado) {
@@ -18480,7 +18655,42 @@ window.processarLeituraInstantaneaCodigoBarras = function(codigoLido, modoForcad
 
     const cod = mat.cod || mat.codigo || 'MAT-001';
     const ean = mat.codigoBarras || window.gerarCodigoBarrasEAN13(cod);
-    const modo = modoForcado || window.modoOperacaoBarcodeAtual || 'saida_aula';
+    let modo = modoForcado || window.modoOperacaoBarcodeAtual || 'saida_aula';
+
+    // Regra v6.7: Professor só bipa materiais vinculados ao seu Plano de Aula ativo (ou devolução pendente)
+    const perm = window.obterMateriaisLiberadosParaBipar();
+    const statusPermitido = perm.mapaStatus && perm.mapaStatus[cod];
+    if (!perm.liberadoLivre && !statusPermitido) {
+        const boxConf = document.getElementById('barcode-confirmacao-instantanea-box');
+        if (boxConf) {
+            boxConf.style.display = 'block';
+            boxConf.style.textAlign = 'left';
+            boxConf.style.background = '#fffbeb';
+            boxConf.style.border = '1.5px solid #f59e0b';
+            boxConf.innerHTML = `
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="font-size:13px; font-weight:800; color:#92400e;">
+                        🔒 Bipagem restrita ao seu Plano de Aula ativo
+                    </div>
+                    <div style="font-size:12px; color:#78350f; line-height:1.4;">
+                        O material <strong>${mat.nome}</strong> não está incluído em nenhum Plano de Aula ativo seu. Registre um plano selecionando este item para liberar a bipagem.
+                    </div>
+                    <button type="button" class="primary-btn" onclick="closeModal('modal-leitor-codigo-barras'); openPlanoModal();" style="background:#0b2341; color:#fff; font-size:12px; padding:8px 12px; justify-content:center;">
+                        <span class="material-icons-outlined" style="font-size:16px;">post_add</span> Registrar Plano de Aula
+                    </button>
+                </div>
+            `;
+        }
+        if (typeof window.mostrarToast === 'function') {
+            window.mostrarToast('Bipagem bloqueada', `"${mat.nome}" não está no seu Plano de Aula ativo.`, 'warning');
+        }
+        return null;
+    }
+
+    // Se o item do professor está em uso ou atrasado, a bipagem automaticamente registra DEVOLUÇÃO
+    if (!perm.liberadoLivre && statusPermitido && (statusPermitido.fase === 'devolucao' || statusPermitido.fase === 'atrasado') && modo !== 'baixa_avaria') {
+        modo = 'devolucao_sala';
+    }
     const userNome = (typeof currentUser !== 'undefined' && currentUser && currentUser.nome) ? currentUser.nome : 'Prof. Giovani Azevedo';
     const userId = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'PROF-1234567';
     const agoraStr = new Date().toLocaleString('pt-BR');
@@ -18729,23 +18939,67 @@ window.abrirModalLeitorCodigoBarras = function(codPreSelecionado, operacaoPreSel
         userDisp.textContent = uNome;
     }
 
-    // Resetar card de status para "Aguardando leitura automática..."
     const boxConf = document.getElementById('barcode-confirmacao-instantanea-box');
+    const perm = typeof window.obterMateriaisLiberadosParaBipar === 'function'
+        ? window.obterMateriaisLiberadosParaBipar()
+        : { isCoord: true, liberadoLivre: true, listaLiberados: [] };
+
     if (boxConf) {
         boxConf.style.display = 'block';
-        boxConf.style.textAlign = 'center';
-        boxConf.style.background = '#f8fafc';
-        boxConf.style.border = '1.5px dashed #cbd5e1';
-        boxConf.innerHTML = `
-            <span class="material-icons-outlined" style="font-size:22px; color:#0284c7; vertical-align:middle; margin-right:6px;">qr_code_scanner</span>
-            <strong>Lendo automaticamente pela câmera...</strong> Posicione a etiqueta de código de barras em frente ao visor.
-        `;
+        if (perm.isCoord) {
+            boxConf.style.textAlign = 'center';
+            boxConf.style.background = '#eff6ff';
+            boxConf.style.border = '1.5px solid #93c5fd';
+            boxConf.innerHTML = `
+                <div style="font-size:12.5px; color:#0b2341;">
+                    <span class="material-icons-outlined" style="font-size:18px; color:#0284c7; vertical-align:middle; margin-right:4px;">verified_user</span>
+                    <strong>Modo Coordenação (${window.modoOperacaoBarcodeAtual === 'devolucao_sala' ? 'Retorno / Devolução' : 'Leitura Livre'})</strong><br>
+                    <span style="font-size:11.5px; color:#475569;">Posicione a etiqueta de código de barras em frente à câmera para registrar automaticamente.</span>
+                </div>
+            `;
+        } else if (perm.listaLiberados.length === 0) {
+            boxConf.style.textAlign = 'left';
+            boxConf.style.background = '#fffbeb';
+            boxConf.style.border = '1.5px solid #fcd34d';
+            boxConf.innerHTML = `
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="font-size:13px; font-weight:800; color:#92400e;">
+                        🔒 Nenhum material liberado para bipar
+                    </div>
+                    <div style="font-size:12px; color:#78350f; line-height:1.4;">
+                        A bipagem do professor fica ativa somente para os materiais do seu <strong>Plano de Aula ativo</strong> (ou com devolução pendente).
+                    </div>
+                    <button type="button" class="primary-btn" onclick="closeModal('modal-leitor-codigo-barras'); openPlanoModal();" style="background:#0b2341; color:#fff; font-size:12px; padding:8px 12px; justify-content:center;">
+                        <span class="material-icons-outlined" style="font-size:16px;">post_add</span> Criar Plano de Aula
+                    </button>
+                </div>
+            `;
+        } else {
+            const chips = perm.listaLiberados.map(it => {
+                const safeC = String(it.cod).replace(/'/g, "\\'");
+                const tag = it.fase === 'atrasado' ? 'Atrasado • Devolver' : (it.fase === 'devolucao' ? 'Devolver' : 'Retirar');
+                const bg = it.fase === 'atrasado' ? '#fee2e2;color:#b91c1c;border-color:#fca5a5' : (it.fase === 'devolucao' ? '#fef3c7;color:#92400e;border-color:#fcd34d' : '#e0f2fe;color:#0369a1;border-color:#7dd3fc');
+                const mOp = (it.fase === 'devolucao' || it.fase === 'atrasado') ? 'devolucao_sala' : 'saida_aula';
+                return `<button type="button" onclick="window.processarLeituraInstantaneaCodigoBarras('${safeC}', '${mOp}')" style="border:1px solid; background:${bg}; border-radius:8px; padding:5px 9px; font-size:11.5px; font-weight:700; cursor:pointer;">${it.nome} <small>(${tag})</small></button>`;
+            }).join('');
+            boxConf.style.textAlign = 'left';
+            boxConf.style.background = '#f8fafc';
+            boxConf.style.border = '1.5px dashed #cbd5e1';
+            boxConf.innerHTML = `
+                <div style="font-size:12px; font-weight:800; color:#0b2341; margin-bottom:6px;">
+                    📋 Materiais liberados pelo seu Plano de Aula (${perm.listaLiberados.length}):
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${chips}</div>
+            `;
+        }
     }
 
     openModal('modal-leitor-codigo-barras');
 
-    // Iniciar a câmera real imediatamente
-    window.iniciarCameraScannerCodigoBarras();
+    // Iniciar a câmera se Coordenação ou se o professor tiver materiais liberados no plano
+    if (perm.isCoord || perm.listaLiberados.length > 0) {
+        window.iniciarCameraScannerCodigoBarras();
+    }
 };
 
 // 5. Ativação Garantida da Câmera Real (PC/Notebook e Celular) + Leitura Contínua 100% Automática
@@ -24330,34 +24584,10 @@ window.fecharModalNovidades = function() {
     }
 };
 
-// 3. Verificação Inteligente da Exibição Automática das Novidades
+// 3. Novidades desativadas conforme solicitação do usuário
 window.verificarExibicaoAutomaticaNovidades = function() {
-    let vista = '';
-    try {
-        vista = localStorage.getItem('senaivest_vista_versao') || '';
-    } catch (e) {}
-
     const badgeDot = document.getElementById('badge-novidade-pulsing');
-
-    if (vista !== '2026.2') {
-        if (badgeDot) badgeDot.style.display = 'inline-block';
-        let jaMostrouSessao = false;
-        try {
-            jaMostrouSessao = sessionStorage.getItem('sv_novidades_sessao_2026_2') === '1';
-        } catch (e) {}
-
-        const isMobileOrApp = document.documentElement.classList.contains('capacitor-android') || window.innerWidth <= 900;
-        if (!isMobileOrApp && !jaMostrouSessao && typeof currentUser !== 'undefined' && currentUser && currentUser.role) {
-            try {
-                sessionStorage.setItem('sv_novidades_sessao_2026_2', '1');
-            } catch (e) {}
-            setTimeout(function() {
-                window.abrirModalNovidades();
-            }, 1200);
-        }
-    } else {
-        if (badgeDot) badgeDot.style.display = 'none';
-    }
+    if (badgeDot) badgeDot.style.display = 'none';
 };
 
 // 4. Abrir Modal de Feedback do Usuário
@@ -24726,10 +24956,13 @@ window.renderPainelAtrasosCoord = function() {
 
                     <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
                         <button type="button" class="primary-btn" onclick="window.cobrarProfessorPeloModalAlerta('${safeId}')" style="flex:1; justify-content:center; padding:9px 12px; font-size:12.5px; background:#0b2341; border-color:#0b2341;">
-                            <span class="material-icons-outlined" style="font-size:16px; margin-right:4px;">notifications_active</span> Cobrar Foto / Devolução
+                            <span class="material-icons-outlined" style="font-size:16px; margin-right:4px;">notifications_active</span> Notificar Prof.
+                        </button>
+                        <button type="button" class="secondary-btn" onclick="window.coordBiparRetornoAtraso('${safeId}')" style="flex:1; justify-content:center; padding:9px 12px; font-size:12.5px; font-weight:700; border-color:#0284c7; color:#0369a1; background:#f0f9ff;" title="Bipar devolução destes materiais pela Coordenação">
+                            <span class="material-icons-outlined" style="font-size:16px; margin-right:4px;">qr_code_scanner</span> Bipar Retorno
                         </button>
                         <button type="button" class="secondary-btn" onclick="window.abrirDevolucaoAtrasoModal('${safeId}')" style="justify-content:center; padding:9px 12px; font-size:12.5px; font-weight:700; border-color:#fca5a5; color:#b91c1c;" title="Anexar foto e regularizar estoque pela Coordenação">
-                            <span class="material-icons-outlined" style="font-size:16px; margin-right:4px;">photo_camera</span> Anexar Foto &amp; Baixa
+                            <span class="material-icons-outlined" style="font-size:16px; margin-right:4px;">photo_camera</span> Foto &amp; Baixa
                         </button>
                     </div>
                 </div>
