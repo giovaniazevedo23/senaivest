@@ -536,8 +536,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('login-role').value = role;
 
         if(role === 'Professor') {
-            document.getElementById('lbl-id').innerText = 'ID DE ACESSO DO PROFESSOR';
-            document.getElementById('login-id').placeholder = 'EX: PROF-1234';
+            document.getElementById('lbl-id').innerText = 'ID DO PROFESSOR (PREFIXO PROF- AUTOMÁTICO)';
+            document.getElementById('login-id').placeholder = 'Digite só o número (ex: 1234)';
             iconContainer.style.background = 'rgba(67, 97, 238, 0.1)';
             iconContainer.style.color = 'var(--primary-color)';
             iconSpan.innerText = 'school';
@@ -577,7 +577,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const role = document.getElementById('login-role').value;
-        const idStr = document.getElementById('login-id').value.toUpperCase().trim();
+        let idStr = document.getElementById('login-id').value.toUpperCase().trim();
+        if (role === 'Professor' && idStr && !idStr.startsWith('PROF-')) {
+            idStr = 'PROF-' + idStr.replace(/^PROF[\s_-]*/i, '');
+        }
         const senhaStr = document.getElementById('login-senha').value;
         
         try {
@@ -3187,10 +3190,10 @@ window.renderAcompanhamentoProfessores = function() {
 
                     <div class="prof-monitor-actions">
                         <button class="action-btn outline" onclick="abrirOcorrenciaCoordenacao('${prof.nome.replace(/'/g, "\'")}')" style="flex:1; justify-content:center; display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0b2341; border-color:#cbd5e1; cursor:pointer;">
-                            <span class="material-icons-outlined" style="font-size:15px; color:#0284c7;">send</span> Mensagem Coordenação
+                            Mensagem Coordenação
                         </button>
                         <button class="action-btn outline" onclick="visualizarPlano('${(st.aula || 'Aula Prática').replace(/'/g, "\'")}', '${prof.nome.replace(/'/g, "\'")}', 'Em Andamento', 'Hoje', '${(st.sala || 'Laboratório').replace(/'/g, "\'")}', '${(st.materiais || 'Insumos').replace(/'/g, "\'")}', '${(st.sala || 'Sala 01').replace(/'/g, "\'")}', '15', '${(st.turma || 'Geral').replace(/'/g, "\'")}')" style="flex:1; justify-content:center; display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-icons-outlined" style="font-size:15px;">visibility</span> Ver Ficha
+                            Ver Ficha
                         </button>
                     </div>
                 </div>
@@ -3220,7 +3223,7 @@ window.renderAcompanhamentoProfessores = function() {
 
                     <div class="prof-monitor-actions">
                         <button class="action-btn outline" onclick="abrirOcorrenciaCoordenacao('${prof.nome.replace(/'/g, "\'")}')" style="flex:1; justify-content:center; display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0b2341; border-color:#cbd5e1; cursor:pointer;">
-                            <span class="material-icons-outlined" style="font-size:15px; color:#0284c7;">send</span> Mensagem Coordenação
+                            Mensagem Coordenação
                         </button>
                         <span style="font-size:12px; font-weight:700; color:#059669; background:#dcfce7; padding:6px 14px; border-radius:8px; display:inline-flex; align-items:center; gap:5px;">
                             <span class="material-icons-outlined" style="font-size:16px;">schedule</span> Ativação Automática
@@ -4416,6 +4419,22 @@ window.populateDiarioPlanos = function() {
         });
     }
 
+    // Regra v6.8: Não permitir separar bancadas em planos já finalizados/concluídos (apenas planos em aberto)
+    if (typeof window.autoFinalizarPlanosExpirados === 'function') {
+        window.autoFinalizarPlanosExpirados();
+    }
+    const agoraDiario = Date.now();
+    todosPlanos = todosPlanos.filter(p => {
+        if (!p) return false;
+        const st = String(p.status || '').toLowerCase();
+        if (p.finalizadoManual || st === 'concluído' || st === 'concluido' || st === 'finalizado' || st === 'cancelado' || st === 'devolvido') return false;
+        if (typeof window.avaliarEstadoTemporalPlano === 'function') {
+            const est = window.avaliarEstadoTemporalPlano(p, agoraDiario);
+            if (est && est.codigo === 'concluido') return false;
+        }
+        return true;
+    });
+
     if (todosPlanos.length === 0) {
         todosPlanos = [
             { id: 'PLAN-101', plano: 'Modelagem e Graduação Industrial', tema: 'Modelagem e Graduação Industrial', professor: 'Giovani Azevedo', horario: '08:00 - 12:00', turma: 'Vestuário e Estilismo - Manhã', sala: 'Sala 01 - Modelagem' },
@@ -5603,6 +5622,48 @@ window.gravarAudioChat = function() {
     renderizarMensagensChat();
     if (typeof atualizarNotificacoesChat === 'function') atualizarNotificacoesChat();
 };
+
+// Listener em tempo real do Chat (Cloud Firestore) — garante entrega entre Professor e Coordenação em qualquer dispositivo
+window.iniciarSyncTempoRealChatFirestore = function() {
+    if (window._svChatFirestoreSyncAtivo) return;
+    if (typeof db === 'undefined' || !db) {
+        setTimeout(window.iniciarSyncTempoRealChatFirestore, 1200);
+        return;
+    }
+    window._svChatFirestoreSyncAtivo = true;
+    try {
+        db.collection('chat_mensagens').onSnapshot(snapshot => {
+            let alterou = false;
+            const mapaPorId = new Map();
+            (Array.isArray(chatMensagens) ? chatMensagens : []).forEach(m => {
+                if (m && m.id != null) mapaPorId.set(String(m.id), m);
+            });
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if (!data) return;
+                const key = String(data.id || doc.id);
+                if (!mapaPorId.has(key)) {
+                    mapaPorId.set(key, Object.assign({ id: data.id || doc.id }, data));
+                    alterou = true;
+                }
+            });
+            if (alterou) {
+                chatMensagens = Array.from(mapaPorId.values()).sort((a, b) => {
+                    const ta = a.criadoEm ? Date.parse(a.criadoEm) : (Number(a.id) || 0);
+                    const tb = b.criadoEm ? Date.parse(b.criadoEm) : (Number(b.id) || 0);
+                    return ta - tb;
+                });
+                try { localStorage.setItem('senaivest_chat_mensagens', JSON.stringify(chatMensagens)); } catch (e) {}
+                if (typeof renderizarMensagensChat === 'function') renderizarMensagensChat();
+                if (typeof renderizarListaContatosChat === 'function') renderizarListaContatosChat();
+                if (typeof atualizarNotificacoesChat === 'function') atualizarNotificacoesChat();
+            }
+        }, err => console.warn('Aviso onSnapshot chat_mensagens:', err));
+    } catch (e) {
+        window._svChatFirestoreSyncAtivo = false;
+    }
+};
+setTimeout(window.iniciarSyncTempoRealChatFirestore, 900);
 
 
 
@@ -11587,7 +11648,10 @@ window.renderPlanosGridCompleta = function() {
     if (!grid) return;
     grid.innerHTML = '';
 
-    let planos = window.obterPlanosReaisConsolidados();
+    if (typeof window.autoFinalizarPlanosExpirados === 'function') {
+        window.autoFinalizarPlanosExpirados();
+    }
+    let planos = window.obterPlanosReaisConsolidados().filter(p => p && !p.ocultoParaProfessor);
     if (planos.length === 0) {
         const hoje = (typeof window.getHojeFormatadoLocal === 'function') ? window.getHojeFormatadoLocal() : '2026-10-29';
         planos = [{
@@ -11664,8 +11728,13 @@ window.renderPlanosGridCompleta = function() {
                 <div class="plan-time-box">
                     <span class="material-icons-outlined">schedule</span> ${horarioStr}
                 </div>
-                <div class="plan-actions" style="display:flex; gap:10px;">
+                <div class="plan-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
                     ${botoesAcao}
+                    ${est.codigo === 'concluido' ? `
+                        <button type="button" class="secondary-btn" onclick="window.arquivarPlanoProfessor('${String(p.id).replace(/'/g, "\\'")}')" style="padding:7px 12px; font-size:12px; font-weight:700; color:#64748b; border-color:#cbd5e1;" title="Arquivar da sua lista (mantido para a Coordenação)">
+                            Arquivar
+                        </button>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -16316,6 +16385,26 @@ Essa ação removerá o acesso e as credenciais do sistema.`)) {
             console.warn("Erro ao excluir do Firestore:", e);
         }
     }
+
+    // Remover também da planilha Google Sheets oficial (banco de dados)
+    try {
+        const gsUrl = (typeof window.GOOGLE_APPS_SCRIPT_URL === 'string' && window.GOOGLE_APPS_SCRIPT_URL)
+            ? window.GOOGLE_APPS_SCRIPT_URL
+            : (typeof GOOGLE_APPS_SCRIPT_URL === 'string' ? GOOGLE_APPS_SCRIPT_URL : '');
+        if (gsUrl && gsUrl.startsWith('http')) {
+            fetch(gsUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'excluirProfessor',
+                    profId: profId,
+                    nome: nomeProf,
+                    excluidoEm: new Date().toISOString()
+                })
+            }).catch(() => {});
+        }
+    } catch (e) {}
 
     if (typeof window.renderListaProfessores === 'function') window.renderListaProfessores();
     if (typeof window.mostrarToast === 'function') {
@@ -23443,12 +23532,98 @@ window.coletarDadosRelatorioSemanalConsolidado = function(periodo = 'semana') {
     };
 };
 
+// Auto-finalizar planos de aula de datas passadas (evita aulas antigas presas em "Em andamento")
+window.autoFinalizarPlanosExpirados = function() {
+    const planos = Array.isArray(window.mockPlanos) ? window.mockPlanos : [];
+    const hoje = new Date();
+    const hojeISO = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+    let mudou = false;
+
+    planos.forEach(p => {
+        if (!p) return;
+        const st = String(p.status || '').toLowerCase();
+        if (st === 'concluído' || st === 'concluido' || st === 'cancelado' || st === 'devolvido' || st === 'finalizado') return;
+        let dataISO = '';
+        const dRaw = String(p.data || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(dRaw)) {
+            dataISO = dRaw.slice(0, 10);
+        } else if (/^\d{2}\/\d{2}\/\d{4}/.test(dRaw)) {
+            const parts = dRaw.slice(0, 10).split('/');
+            dataISO = `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+        if (dataISO && dataISO < hojeISO) {
+            p.status = 'Concluído';
+            p.finalizadoAutomaticamente = true;
+            mudou = true;
+        }
+    });
+
+    if (mudou) {
+        try { localStorage.setItem('senaivest_planos_aula', JSON.stringify(planos)); } catch (e) {}
+    }
+};
+
+// Professor pode arquivar/ocultar sua própria aula finalizada (mantendo o registro intacto para a Coordenação!)
+window.arquivarPlanoProfessor = async function(planoId) {
+    if (!planoId) return;
+    const planos = Array.isArray(window.mockPlanos) ? window.mockPlanos : [];
+    const alvo = planos.find(p => p && p.id === planoId);
+    if (!alvo) return;
+    if (!confirm(`Arquivar esta aula da sua lista?\n"${alvo.tema || planoId}"\n\nO registro continuará salvo para consulta e auditoria da Coordenação.`)) {
+        return;
+    }
+    alvo.ocultoParaProfessor = true;
+    try { localStorage.setItem('senaivest_planos_aula', JSON.stringify(planos)); } catch (e) {}
+    if (typeof db !== 'undefined' && db) {
+        try {
+            await db.collection('planos_aula').doc(String(planoId)).set({ ocultoParaProfessor: true }, { merge: true });
+        } catch (e) {}
+    }
+    if (typeof renderPlanos === 'function') renderPlanos();
+    if (typeof window.mostrarToast === 'function') {
+        window.mostrarToast('Aula Arquivada', 'O plano foi removido da sua lista, mas continua disponível para a Coordenação.', 'info');
+    }
+};
+
 window.renderRelatorioSemanalCoord = function() {
     const container = document.getElementById('relatorio-executivo-a4-container');
     if (!container) return;
 
+    window.autoFinalizarPlanosExpirados();
     const periodo = document.getElementById('rel-semanal-filtro-periodo')?.value || 'semana';
     const d = window.coletarDadosRelatorioSemanalConsolidado(periodo);
+
+    // Coletar dados reais do Ranking & Índices dos Alunos para o Relatório da Coordenação
+    const alunosRanking = (() => {
+        try {
+            const rankRaw = JSON.parse(localStorage.getItem('senaivest_ranking_alunos') || '[]');
+            if (Array.isArray(rankRaw) && rankRaw.length > 0) return rankRaw;
+        } catch (e) {}
+        if (Array.isArray(window.rankingSustentabilidadeAlunos) && window.rankingSustentabilidadeAlunos.length > 0) {
+            return window.rankingSustentabilidadeAlunos;
+        }
+        const users = JSON.parse(localStorage.getItem('senaivest_users') || '{}');
+        return Object.values(users)
+            .filter(u => u && String(u.role || '').toLowerCase().includes('alun'))
+            .map((u, idx) => ({
+                nome: u.nome || `Aluno ${idx + 1}`,
+                turma: u.turma || 'Vestuário',
+                pontos: Number(u.pontos || u.pontuacao || 0),
+                retalhos: Number(u.retalhosRegistrados || 0),
+                devolucoesOk: Number(u.devolucoesOk || 0)
+            }))
+            .sort((a, b) => (b.pontos || 0) - (a.pontos || 0));
+    })();
+
+    const linhasRankingHtml = alunosRanking.slice(0, 10).map((al, i) => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:9px 12px; font-weight:800; color:#0b2341; font-size:12.5px;">#${i + 1}</td>
+            <td style="padding:9px 12px; font-weight:700; color:#0f172a; font-size:12.5px;">${al.nome || 'Aluno'}</td>
+            <td style="padding:9px 12px; font-size:12px; color:#475569;">${al.turma || 'Vestuário'}</td>
+            <td style="padding:9px 12px; text-align:center; font-weight:800; color:#047857; font-size:12.5px;">${al.pontos || al.score || 0} pts</td>
+            <td style="padding:9px 12px; text-align:center; font-size:12px; color:#334155;">${al.retalhos || al.qtdRetalhos || 0}</td>
+        </tr>
+    `).join('');
 
     const linhasInvHtml = d.linhasInventario.map(item => `
         <tr style="border-bottom:1px solid #e2e8f0;">
@@ -23634,6 +23809,32 @@ window.renderRelatorioSemanalCoord = function() {
                         </thead>
                         <tbody>
                             ${linhasProcHtml || '<tr><td colspan="7" style="padding:18px; text-align:center; color:#64748b;">Nenhum processo registrado no período selecionado.</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABELA 3: ÍNDICES E RANKING DOS ALUNOS -->
+            <div style="margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h4 style="margin:0; font-size:15px; font-weight:900; color:#0b2341; text-transform:uppercase;">
+                        3. Índices de Desempenho &amp; Ranking dos Alunos (Sustentabilidade e Bancadas)
+                    </h4>
+                    <span style="font-size:12px; color:#0369a1; font-weight:800;">${alunosRanking.length} aluno(s) avaliado(s)</span>
+                </div>
+                <div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:10px;">
+                    <table style="width:100%; border-collapse:collapse; text-align:left;">
+                        <thead>
+                            <tr style="background:#0b2341; color:#ffffff; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px;">
+                                <th style="padding:10px 12px;">POSIÇÃO</th>
+                                <th style="padding:10px 12px;">ALUNO</th>
+                                <th style="padding:10px 12px;">TURMA</th>
+                                <th style="padding:10px 12px; text-align:center;">PONTUAÇÃO / ÍNDICE</th>
+                                <th style="padding:10px 12px; text-align:center;">RETALHOS / AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${linhasRankingHtml || '<tr><td colspan="5" style="padding:16px; text-align:center; color:#64748b;">Nenhum índice de aluno registrado ainda neste período.</td></tr>'}
                         </tbody>
                     </table>
                 </div>

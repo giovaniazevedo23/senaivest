@@ -247,8 +247,30 @@
     });
     var lbl = document.getElementById('sv-nlogin-id-label');
     var inp = document.getElementById('sv-nlogin-id');
+    var prefixEl = document.getElementById('sv-nlogin-prefix');
     if (lbl) lbl.textContent = meta.label;
-    if (inp) inp.placeholder = meta.placeholder;
+    if (prefixEl) {
+      var showProfPrefix = (role === 'Professor');
+      prefixEl.style.display = showProfPrefix ? 'inline-flex' : 'none';
+      if (inp) {
+        inp.classList.toggle('has-prefix', showProfPrefix);
+        inp.placeholder = showProfPrefix ? 'Ex: 1234 (só o número)' : meta.placeholder;
+      }
+    } else if (inp) {
+      inp.placeholder = meta.placeholder;
+    }
+
+    // Garantir que o botão nunca fique travado ao trocar de aba/perfil
+    var submitBtn = document.getElementById('sv-nlogin-submit');
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>Entrar</span><span class="material-icons-outlined">arrow_forward</span>';
+    }
+    var legacyBtn = document.getElementById('btn-entrar');
+    if (legacyBtn) {
+      legacyBtn.disabled = false;
+      legacyBtn.innerText = 'Entrar no Sistema';
+    }
 
     var hiddenRole = document.getElementById('login-role');
     if (hiddenRole) hiddenRole.value = role;
@@ -266,8 +288,25 @@
     var isLoginActive = !!(loginScreen && loginScreen.classList.contains('active'));
 
     var shouldShow = isLoginActive && !isAppActive && !isCadastroActive;
+    var wasShown = nativeEl.classList.contains('active');
     nativeEl.classList.toggle('active', shouldShow);
     document.body.classList.toggle('sv-native-login-active', shouldShow);
+
+    // Ao voltar para a tela de login (ex.: após logout), destravar botão e limpar senha
+    if (shouldShow && !wasShown) {
+      var submitBtn = document.getElementById('sv-nlogin-submit');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Entrar</span><span class="material-icons-outlined">arrow_forward</span>';
+      }
+      var legacyBtn = document.getElementById('btn-entrar');
+      if (legacyBtn) {
+        legacyBtn.disabled = false;
+        legacyBtn.innerText = 'Entrar no Sistema';
+      }
+      var sInp = document.getElementById('sv-nlogin-senha');
+      if (sInp) sInp.value = '';
+    }
 
     // Sincronizar status Firebase
     var fbSrc = document.getElementById('firebase-login-badge');
@@ -310,7 +349,8 @@
               '<label id="sv-nlogin-id-label" for="sv-nlogin-id">ID do Professor</label>' +
               '<div class="sv-nlogin-input-wrap">' +
                 '<span class="material-icons-outlined sv-nlogin-field-icon">badge</span>' +
-                '<input type="text" id="sv-nlogin-id" placeholder="Ex: PROF-1234" autocomplete="username" autocapitalize="characters" required>' +
+                '<span id="sv-nlogin-prefix" class="sv-nlogin-prefix">PROF-</span>' +
+                '<input type="text" id="sv-nlogin-id" placeholder="Ex: 1234" autocomplete="username" autocapitalize="characters" required>' +
               '</div>' +
             '</div>' +
             '<div class="sv-nlogin-field">' +
@@ -362,18 +402,26 @@
     if (nForm) {
       nForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var idVal = (document.getElementById('sv-nlogin-id') || {}).value || '';
+        var rawId = ((document.getElementById('sv-nlogin-id') || {}).value || '').trim().toUpperCase();
         var senhaVal = (document.getElementById('sv-nlogin-senha') || {}).value || '';
-        if (!idVal.trim() || !senhaVal) return;
+        if (!rawId || !senhaVal) return;
+
+        // Prefixo automático PROF- para professores (não exige digitar PROF-)
+        var idVal = rawId;
+        if (nativeLoginRole === 'Professor' && idVal.indexOf('PROF-') !== 0) {
+          idVal = 'PROF-' + idVal.replace(/^PROF[\s_-]*/i, '');
+        }
 
         var legacyRole = document.getElementById('login-role');
         var legacyId = document.getElementById('login-id');
         var legacySenha = document.getElementById('login-senha');
         var legacyForm = document.getElementById('login-form');
+        var legacyBtn = document.getElementById('btn-entrar');
         var submitBtn = document.getElementById('sv-nlogin-submit');
 
+        if (legacyBtn) legacyBtn.disabled = false;
         if (legacyRole) legacyRole.value = nativeLoginRole;
-        if (legacyId) legacyId.value = idVal.trim();
+        if (legacyId) legacyId.value = idVal;
         if (legacySenha) legacySenha.value = senhaVal;
 
         if (submitBtn) {
@@ -392,7 +440,7 @@
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<span>Entrar</span><span class="material-icons-outlined">arrow_forward</span>';
           }
-        }, 2500);
+        }, 1800);
       });
     }
 
@@ -1563,9 +1611,14 @@
         '</div>' +
       '</div>';
 
+    var fotoUrl = getUserPhotoUrlSafe(user);
+    var avatarHtml = fotoUrl
+      ? '<img src="' + escapeHtml(fotoUrl) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">'
+      : escapeHtml(initials);
+
     hub.innerHTML =
       '<div class="sv-hub-profile-card" onclick="window.SenaiVestAppShell.openModule(\'view-perfil\')">' +
-        '<div class="sv-hub-profile-avatar">' + escapeHtml(initials) + '</div>' +
+        '<div class="sv-hub-profile-avatar" style="overflow:hidden;">' + avatarHtml + '</div>' +
         '<div class="sv-hub-profile-info">' +
           '<div class="sv-hub-profile-name">' + escapeHtml(user.nome || 'Usuário SenaiVest') + '</div>' +
           '<div class="sv-hub-profile-meta">' +
@@ -1579,6 +1632,20 @@
       sectionsHtml +
       systemSection +
       '<div class="sv-hub-version-footer">SenaiVest App v6.4.0 • Gestão Laboratorial SENAI</div>';
+  }
+
+  function getUserPhotoUrlSafe(user) {
+    if (user && user.foto && typeof user.foto === 'string' && user.foto.trim().length > 10) {
+      return user.foto.trim();
+    }
+    if (typeof window.currentUser !== 'undefined' && window.currentUser && window.currentUser.foto && window.currentUser.foto.length > 10) {
+      return window.currentUser.foto;
+    }
+    var sidebarImg = document.querySelector('#sidebar-avatar img, #profile-avatar img, #profile-avatar-img');
+    if (sidebarImg && sidebarImg.src && sidebarImg.src.length > 10 && sidebarImg.style.display !== 'none') {
+      return sidebarImg.src;
+    }
+    return '';
   }
 
   function updateTopBar(viewId, role) {
@@ -1606,7 +1673,13 @@
       brandBadge.style.display = showBack ? 'none' : 'inline-flex';
     }
     if (avatarBtn && user) {
-      avatarBtn.textContent = getInitials(user.nome);
+      var fotoUrl = getUserPhotoUrlSafe(user);
+      if (fotoUrl) {
+        avatarBtn.innerHTML = '<img src="' + escapeHtml(fotoUrl) + '" alt="Perfil" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">';
+        avatarBtn.style.overflow = 'hidden';
+      } else {
+        avatarBtn.textContent = getInitials(user.nome);
+      }
     }
   }
 

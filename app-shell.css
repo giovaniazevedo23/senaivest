@@ -232,6 +232,26 @@ html.capacitor-android .cookie-banner {
         pointer-events: none;
     }
 
+    .sv-nlogin-prefix {
+        position: absolute;
+        left: 38px;
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 7px;
+        border-radius: 7px;
+        background: #e2e8f0;
+        color: #0b2341;
+        font-size: 12.5px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        pointer-events: none;
+    }
+
+    .sv-nlogin-input-wrap input.has-prefix {
+        padding-left: 98px !important;
+    }
+
     .sv-nlogin-input-wrap input {
         width: 100%;
         height: 48px;

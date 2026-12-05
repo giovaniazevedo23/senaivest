@@ -5412,3 +5412,79 @@ html.capacitor-android #btn-top-baixar-app {
         display: none;
     }
 }
+
+/* =========================================================================
+   SENAIVEST v6.8 — REFINAMENTO COORDENAÇÃO, TEMPO RESTANTE CLARO & COMPRAS
+   ========================================================================= */
+
+/* 1. Tempo Restante em Acompanhamento: visual claro, limpo e legível */
+.prof-timer-box {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #0b2341 !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+}
+
+.prof-timer-label,
+.prof-timer-label span {
+    color: #1e40af !important;
+    font-weight: 700 !important;
+}
+
+.prof-timer-digits {
+    color: #0b2341 !important;
+    font-weight: 900 !important;
+}
+
+/* 2. Controle de Devolução de Materiais ao Estoque (Coordenação): visual limpo e coeso */
+#coord-atrasos-alert-section.atraso-alert-section {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3px solid #0b2341 !important;
+    border-radius: 16px !important;
+    padding: 18px 20px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+#coord-atrasos-alert-section .atraso-title {
+    color: #0b2341 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+}
+
+#coord-atrasos-alert-section .atraso-title .pulse-icon {
+    display: none !important;
+}
+
+/* 3. Setor de Compras: proporção equilibrada no desktop e celular */
+.sv-compras-grid-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 900px) {
+    .sv-compras-grid-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    #view-aquisicao .primary-btn,
+    #view-aquisicao .secondary-btn {
+        padding: 9px 12px !important;
+        font-size: 12.5px !important;
+        min-height: 40px !important;
+    }
+
+    #view-aquisicao #sc-form-card-anchor {
+        padding: 16px 14px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .sv-compras-grid-row {
+        grid-template-columns: 1fr !important;
+    }
+}
