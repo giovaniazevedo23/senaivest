@@ -2422,19 +2422,19 @@ function renderProcessos() {
                     </div>
                 ` : ''}
 
-                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-color);" onclick="event.stopPropagation()">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);" onclick="event.stopPropagation()">
                     <div>
                         <span style="font-size: 11px; color: var(--text-secondary); display:block; margin-bottom:2px; font-weight:600;">Status</span>
-                        <strong style="color: ${statusColor}; font-size: 13px; background: ${statusColor}15; padding: 4px 10px; border-radius: 6px;">${p.status}</strong>
+                        <strong style="color: ${statusColor}; font-size: 13px; background: ${statusColor}15; padding: 4px 10px; border-radius: 6px; white-space:nowrap;">${p.status}</strong>
                     </div>
-                    <div style="display:flex; gap:8px;">
-                        <button onclick="baixarPdfBoletim('${p.id}', '${p.tipo}', '${p.material}', '${p.autor}', '${p.data}')" title="Baixar Boletim em PDF Oficial" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button onclick="baixarPdfBoletim('${p.id}', '${p.tipo}', '${p.material}', '${p.autor}', '${p.data}')" title="Baixar Boletim em PDF Oficial" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:7px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">
                             <span class="material-icons-outlined" style="font-size:15px; color:#e11d48;">picture_as_pdf</span> PDF
                         </button>
-                        <button onclick="abrirChatInstitucional('${p.autor}', '${p.id}')" title="Conversar no Chat com o Autor" style="background: rgba(2, 132, 199, 0.1); border: 1px solid rgba(2, 132, 199, 0.3); color: #0284c7; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display:flex; align-items:center; gap:4px;">
+                        <button onclick="abrirChatInstitucional('${p.autor}', '${p.id}')" title="Conversar no Chat com o Autor" style="background: rgba(2, 132, 199, 0.1); border: 1px solid rgba(2, 132, 199, 0.3); color: #0284c7; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">
                             <span class="material-icons-outlined" style="font-size:16px;">chat</span> Chat
                         </button>
-                        <button onclick="abrirDetalhesBoletim('${p.id}')" style="background: var(--primary-color); color: white; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                        <button onclick="abrirDetalhesBoletim('${p.id}')" style="background: var(--primary-color); color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space:nowrap;">
                             ${isCoordView ? 'Avaliar / Parecer' : 'Ver Detalhes'}
                         </button>
                     </div>
@@ -14786,10 +14786,6 @@ window.renderDiarioBancadasAlocacao = function() {
 setTimeout(() => {
     window.renderPainelFerramentasQRProf();
     window.renderMicroAlmoxAlunoQR();
-    if (currentUser && currentUser.role === 'Coordenação') {
-        const aqEl = document.querySelector('#sidebar-menu .nav-item:nth-child(2) .nav-text');
-        if (aqEl) aqEl.innerText = 'Setor de Compras';
-    }
 }, 250);
 
 // =========================================================================
