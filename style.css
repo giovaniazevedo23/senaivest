@@ -4793,3 +4793,497 @@ html.capacitor-android #btn-top-baixar-app {
     border-color: #93c5fd !important;
     box-shadow: 0 6px 18px rgba(11, 35, 65, 0.08) !important;
 }
+
+/* =========================================================================
+   SENAIVEST v6.6 — CONSULTA RÁPIDA, RETORNO QR & CARDS DE SALAS SINTETIZADOS
+   ========================================================================= */
+
+/* 1. Consulta Rápida de Estoque — Linhas compactas e escaneáveis */
+.prof-stock-items-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+@media (max-width: 900px) {
+    .prof-stock-items-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+}
+
+.sv-stock-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 11px 14px !important;
+    border-radius: 13px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    cursor: pointer !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.sv-stock-row:hover {
+    border-color: #93c5fd !important;
+    background: #f8fafc !important;
+    transform: none !important;
+}
+
+.sv-stock-row-left {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.sv-stock-row-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0b2341;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sv-stock-row-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sv-stock-row-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.sv-stock-flag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.sv-stock-flag.warn { background: #fef3c7; color: #92400e; }
+.sv-stock-flag.err { background: #fee2e2; color: #b91c1c; }
+.sv-stock-flag.info { background: #ffedd5; color: #c2410c; }
+
+.sv-stock-row-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.sv-stock-qty {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.sv-stock-qty.ok { background: #e0f2fe; color: #0369a1; }
+.sv-stock-qty.low { background: #fef3c7; color: #b45309; }
+.sv-stock-qty.critical { background: #fee2e2; color: #dc2626; }
+
+.sv-stock-scan-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px !important;
+    border-radius: 9px !important;
+    border: none;
+    background: #0b2341;
+    color: #ffffff;
+    font-size: 11.5px !important;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sv-stock-scan-btn .material-icons-outlined {
+    font-size: 15px;
+    color: #38bdf8;
+}
+
+.sv-stock-scan-btn:hover {
+    background: #163a6b;
+}
+
+.sv-stock-toggle-wrap {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+.sv-stock-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0b2341;
+    font-size: 12px !important;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sv-stock-toggle-btn:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.sv-stock-toggle-btn .material-icons-outlined {
+    font-size: 17px;
+}
+
+/* 2. Painel Retorno de Ferramentas (QR) — Objetivo e Recolhível */
+.sv-qr-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.sv-qr-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sv-qr-panel-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sv-qr-panel-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sv-qr-panel-icon.ok { background: #dcfce7; color: #15803d; }
+.sv-qr-panel-icon.active { background: #e0f2fe; color: #0369a1; }
+
+.sv-qr-panel-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0b2341;
+}
+
+.sv-qr-summary-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 3px;
+}
+
+.sv-qr-stat {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.sv-qr-stat.ok { background: #dcfce7; color: #15803d; }
+.sv-qr-stat.use { background: #dbeafe; color: #1d4ed8; }
+.sv-qr-stat.err { background: #fee2e2; color: #dc2626; }
+
+.sv-qr-panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sv-qr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px !important;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.sv-qr-btn .material-icons-outlined { font-size: 16px; }
+.sv-qr-btn.primary { background: #0b2341; color: #ffffff; }
+.sv-qr-btn.icon { background: #f1f5f9; color: #0b2341; border-color: #cbd5e1; padding: 7px 9px; }
+.sv-qr-btn.ghost { background: #ffffff; color: #1d4ed8; border-color: #bfdbfe; }
+
+.sv-qr-bench-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.sv-qr-bench-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.sv-qr-bench-row.use { border-color: #93c5fd; background: #eff6ff; }
+.sv-qr-bench-row.warn { border-color: #fcd34d; background: #fffbeb; }
+.sv-qr-bench-row.err { border-color: #fca5a5; background: #fef2f2; }
+
+.sv-qr-bench-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sv-qr-bench-info strong {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0b2341;
+}
+
+.sv-qr-bench-info span {
+    font-size: 11px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sv-qr-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sv-qr-pill.ok { background: #dcfce7; color: #15803d; }
+.sv-qr-pill.use { background: #dbeafe; color: #1d4ed8; }
+.sv-qr-pill.warn { background: #fef3c7; color: #b45309; }
+.sv-qr-pill.err { background: #fee2e2; color: #dc2626; }
+
+/* 3. Cards de Materiais dentro das Salas — Compactos e Otimizados */
+.material-hub-card.sv-mat-compact {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 13px 14px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.sv-mat-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.sv-mat-thumb-wrap {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.sv-mat-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sv-mat-cam-mini {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: none;
+    background: rgba(11, 35, 65, 0.82);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.sv-mat-cam-mini .material-icons-outlined { font-size: 13px; }
+
+.sv-mat-main {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.sv-mat-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sv-mat-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0b2341;
+    line-height: 1.25;
+}
+
+.sv-mat-qty {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sv-mat-qty.ok { background: #e0f2fe; color: #0369a1; }
+.sv-mat-qty.low { background: #fef3c7; color: #b45309; }
+.sv-mat-qty.critical { background: #fee2e2; color: #dc2626; }
+
+.sv-mat-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.sv-mat-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.sv-mat-pill.light {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.sv-mat-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.sv-mat-loc .material-icons-outlined { font-size: 14px; color: #64748b; }
+
+.sv-mat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.sv-mat-notice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    font-size: 11.5px;
+}
+
+.sv-mat-notice .material-icons-outlined { font-size: 15px; }
+
+.sv-mat-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+.sv-mat-tip .material-icons-outlined { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+.sv-mat-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 2px;
+}
+
+.sv-mat-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px !important;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    flex: 1 1 auto;
+}
+
+.sv-mat-btn .material-icons-outlined { font-size: 15px; }
+.sv-mat-btn.primary { background: #0284c7; color: #ffffff; }
+.sv-mat-btn.outline { background: #ffffff; color: #0b2341; border-color: #cbd5e1; }
+.sv-mat-btn.navy { background: #0b2341; color: #ffffff; }
+.sv-mat-btn.icon-danger {
+    flex: 0 0 auto;
+    width: 34px;
+    padding: 7px 0;
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}

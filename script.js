@@ -1899,88 +1899,64 @@ function abrirSala(nome) {
             sustTip = "Guarde no suporte adequado após a aula para evitar desgastes e perda de escala.";
         }
 
+        const safeCod = String(cod).replace(/'/g, "\\'");
+        const safeNome = String(nomeMat).replace(/'/g, "\\'");
+        const qtdNum = parseFloat(qtd) || 0;
+        const qtdTone = qtdNum <= 5 ? 'critical' : (qtdNum <= 12 ? 'low' : 'ok');
+
         grid.innerHTML += `
-            <div class="material-hub-card" data-cod="${cod}" data-categoria="${tipo}">
-                <!-- Imagem do Material com Badges e Botão da Câmera -->
-                <div class="mat-card-image-wrap">
-                    <img src="${imgSrc}" alt="${nomeMat}" class="mat-card-img" id="img-${cod}" onerror="this.src='tecido_algodao.jpg'">
-                    ${isBorrowed ? `
-                        <div class="mat-badge-borrowed">
-                            <span class="material-icons-outlined" style="font-size:13px;">sync_alt</span> Emprestado
+            <div class="material-hub-card sv-mat-compact" data-cod="${cod}" data-categoria="${tipo}">
+                <div class="sv-mat-top">
+                    <div class="sv-mat-thumb-wrap">
+                        <img src="${imgSrc}" alt="${nomeMat}" class="sv-mat-thumb" id="img-${cod}" onerror="this.src='tecido_algodao.jpg'">
+                        <button type="button" class="sv-mat-cam-mini" onclick="triggerMaterialPhotoUpload('${cod}', event)" title="Alterar Foto">
+                            <span class="material-icons-outlined">photo_camera</span>
+                        </button>
+                        <input type="file" id="file-${cod}" accept="image/*" style="display:none;" onchange="handleMaterialPhotoUploaded('${cod}', event)">
+                    </div>
+                    <div class="sv-mat-main">
+                        <div class="sv-mat-title-row">
+                            <h4 class="sv-mat-title">${nomeMat}</h4>
+                            <span class="sv-mat-qty ${qtdTone}">${qtd} un.</span>
                         </div>
-                    ` : ''}
-                    <div class="mat-badge-type">${tipo}</div>
-                    <button type="button" class="mat-camera-btn" onclick="triggerMaterialPhotoUpload('${cod}', event)" title="Alterar Foto">
-                        <span class="material-icons-outlined" style="font-size:16px;">photo_camera</span>
-                    </button>
-                    <input type="file" id="file-${cod}" accept="image/*" style="display:none;" onchange="handleMaterialPhotoUploaded('${cod}', event)">
+                        <div class="sv-mat-sub">
+                            <span class="sv-mat-pill">${cod}</span>
+                            <span class="sv-mat-pill light">${tipo}</span>
+                            <span class="sv-mat-loc"><span class="material-icons-outlined">place</span> ${local}</span>
+                        </div>
+                        <div class="sv-mat-meta">
+                            <span>${preco}</span>
+                            <span>&bull;</span>
+                            <span>Resp.: <strong>${responsavel}</strong></span>
+                            <span>&bull;</span>
+                            <span>${entrada}</span>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Corpo do Card -->
-                <div class="mat-card-body">
-                    <div class="mat-card-header-row">
-                        <h4 class="mat-card-title">${nomeMat}</h4>
-                        <span class="mat-card-sku">${cod}</span>
+                ${isBorrowed ? `
+                    <div class="sv-mat-notice">
+                        <span class="material-icons-outlined">sync_alt</span>
+                        <span>Origem: <strong>${m.almoxOrigem}</strong> (${m.colocadoPorProfessor || responsavel})</span>
                     </div>
+                ` : ''}
 
-                    <!-- Caixa 2x2 com Dados do Almoxarifado -->
-                    <div class="mat-card-grid-box">
-                        <div class="mat-grid-item">
-                            <span class="mat-grid-label">ALMOXARIFADO</span>
-                            <span class="mat-grid-val">${m.almoxAtual || nome}</span>
-                        </div>
-                        <div class="mat-grid-item">
-                            <span class="mat-grid-label">LOCALIZAÇÃO</span>
-                            <span class="mat-grid-val">${local}</span>
-                        </div>
-                        <div class="mat-grid-item">
-                            <span class="mat-grid-label">DISPONÍVEL EM ESTOQUE</span>
-                            <span class="mat-grid-val highlight">${qtd} un.</span>
-                        </div>
-                        <div class="mat-grid-item">
-                            <span class="mat-grid-label">PREÇO MÉDIO</span>
-                            <span class="mat-grid-val">${preco}</span>
-                        </div>
-                    </div>
+                ${typeof window.gerarBlocoRegistrosSaidaCardHtml === 'function' ? window.gerarBlocoRegistrosSaidaCardHtml(m) : ''}
 
-                    <!-- Linha de Metadados: Entrada & Responsável -->
-                    <div class="mat-card-meta-row">
-                        <span>Entrada: <strong>${entrada}</strong></span>
-                        <span>Responsável: <strong>${responsavel}</strong></span>
-                    </div>
+                <div class="sv-mat-tip">
+                    <span class="material-icons-outlined">recycling</span>
+                    <span>${sustTip}</span>
+                </div>
 
-                    <!-- Alerta de Origem e Quem Colocou na Sala (se deslocado de outro almoxarifado) -->
-                    ${isBorrowed ? `
-                        <div class="mat-card-origin-notice" style="flex-direction:column; align-items:flex-start; gap:4px;">
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <span class="material-icons-outlined" style="font-size:16px;">info</span>
-                                <span>Origem deste material: <strong>${m.almoxOrigem}</strong></span>
-                            </div>
-                            <div style="font-size:11.5px; color:#92400e; padding-left:22px;">
-                                Colocado/Registrado nesta sala por: <strong>${m.colocadoPorProfessor || responsavel}</strong>
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    <!-- Registro de Saída / Uso em Plano de Aula e Regularização por Foto -->
-                    ${typeof window.gerarBlocoRegistrosSaidaCardHtml === 'function' ? window.gerarBlocoRegistrosSaidaCardHtml(m) : ''}
-
-                    <!-- Dica de Sustentabilidade -->
-                    <div class="mat-card-sustainability">
-                        <div class="sustainability-title">
-                            <span class="material-icons-outlined" style="font-size:15px;">recycling</span> Dica de Sustentabilidade
-                        </div>
-                        <p class="sustainability-desc">${sustTip}</p>
-                    </div>
-
-                    <!-- Botões de Ação na Base -->
-                    <div class="mat-card-actions">
-                        <button type="button" class="mat-btn outline" onclick="openTransferirModal('${cod}')">Transferir</button>
-                        <button type="button" class="mat-btn navy" onclick="solicitarReposicaoMaterial('${cod}', '${nomeMat.replace(/'/g, "\'")}')">Reposição</button>
-                        <button type="button" class="mat-btn danger" onclick="excluirMaterial('${cod}')">
-                            <span class="material-icons-outlined" style="font-size:15px;">delete</span> Excluir
-                        </button>
-                    </div>
+                <div class="sv-mat-actions">
+                    <button type="button" class="sv-mat-btn primary" onclick="window.abrirModalLeitorCodigoBarras('${safeCod}', 'saida_aula')">
+                        <span class="material-icons-outlined">qr_code_scanner</span> Bipar
+                    </button>
+                    <button type="button" class="sv-mat-btn outline" onclick="openTransferirModal('${safeCod}')">Transferir</button>
+                    <button type="button" class="sv-mat-btn navy" onclick="solicitarReposicaoMaterial('${safeCod}', '${safeNome}')">Reposição</button>
+                    <button type="button" class="sv-mat-btn icon-danger" onclick="excluirMaterial('${safeCod}')" title="Excluir material" aria-label="Excluir material">
+                        <span class="material-icons-outlined">delete_outline</span>
+                    </button>
                 </div>
             </div>
         `;
@@ -14429,7 +14405,12 @@ window.finalizarPlanoEspecifico = function(planoId) {
     window.dispararNotificacaoDevolucaoFerramentas(true);
 };
 
-// Painel SENAIVEST automático para a Professora (sem precisar vigiar manualmente)
+// Painel SENAIVEST sintetizado e objetivo para Retorno de Ferramentas (QR)
+window.svTogglePainelFerramentasQR = function(btn) {
+    window._svPainelQRExpanded = !window._svPainelQRExpanded;
+    window.renderPainelFerramentasQRProf();
+};
+
 window.gerarHtmlPainelFerramentasQR = function(modoCompacto = false) {
     const estado = window.obterEstadoMicroAlmoxQR();
     const lista = Object.values(estado);
@@ -14438,67 +14419,69 @@ window.gerarHtmlPainelFerramentasQR = function(modoCompacto = false) {
     const comFalta = lista.filter(i => i.status === 'pendencia_falta').length;
     const todasOk = (naPrateleira === lista.length && lista.length > 0);
 
+    const mostrarLista = !modoCompacto || !todasOk || !!window._svPainelQRExpanded;
+
     const cardsMaquinas = lista.map(it => {
-        let badge = `<span style="background:#dcfce7; color:#15803d; font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px;">✔ Na Prateleira</span>`;
-        let subInfo = `<span style="color:#15803d; font-weight:600;">Tesoura, Fita Métrica, Desmanchador e Pinça conferidos na prateleira${it.horarioCheckout ? ` (retorno às ${it.horarioCheckout})` : ''}.</span>`;
-        let borda = '#86efac';
+        let badge = `<span class="sv-qr-pill ok">✔ OK</span>`;
+        let meta = it.horarioCheckout ? `Retorno ${it.horarioCheckout}` : it.maquina;
+        let tone = 'ok';
 
         if (it.status === 'em_posse_aluno') {
-            badge = `<span style="background:#dbeafe; color:#1d4ed8; font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px;">📱 Com Aluno (${it.horarioCheckin})</span>`;
-            subInfo = `Responsável via QR: <strong>${it.alunoNome} (${it.alunoId})</strong>`;
-            borda = '#93c5fd';
+            badge = `<span class="sv-qr-pill use">Em uso</span>`;
+            meta = `${it.alunoNome} • ${it.horarioCheckin || ''}`;
+            tone = 'use';
         } else if (it.status === 'notificado_devolucao') {
-            badge = `<span style="background:#fef3c7; color:#b45309; font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px;">🔔 Notificado p/ Devolver</span>`;
-            subInfo = `Aguardando Check-out QR de <strong>${it.alunoNome}</strong>`;
-            borda = '#fcd34d';
+            badge = `<span class="sv-qr-pill warn">Notificado</span>`;
+            meta = `Aguardando ${it.alunoNome}`;
+            tone = 'warn';
         } else if (it.status === 'pendencia_falta') {
-            badge = `<span style="background:#fee2e2; color:#dc2626; font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px;">🚨 Falta: ${(it.faltantes || []).join(', ')}</span>`;
-            subInfo = `Último responsável: <strong>${it.alunoNome} (${it.alunoId})</strong>`;
-            borda = '#fca5a5';
+            badge = `<span class="sv-qr-pill err">Falta: ${(it.faltantes || []).join(', ')}</span>`;
+            meta = `${it.alunoNome} (${it.alunoId})`;
+            tone = 'err';
         }
 
         return `
-            <div style="background:white; border:1.5px solid ${borda}; border-radius:12px; padding:12px 14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                    <strong style="font-size:13.5px; color:#0b2341;">${it.bancada}</strong>
-                    ${badge}
+            <div class="sv-qr-bench-row ${tone}">
+                <div class="sv-qr-bench-info">
+                    <strong>${it.bancada}</strong>
+                    <span>${meta}</span>
                 </div>
-                <div style="font-size:11.5px; color:#64748b; margin-bottom:4px;">${it.maquina}</div>
-                <div style="font-size:12px; color:#0f172a; line-height:1.4;">${subInfo}</div>
+                ${badge}
             </div>
         `;
     }).join('');
 
     return `
-        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:20px; box-shadow:0 4px 14px rgba(11,35,65,0.04);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <div style="width:40px; height:40px; border-radius:10px; background:${todasOk ? '#dcfce7' : '#eff6ff'}; color:${todasOk ? '#15803d' : '#0284c7'}; display:flex; align-items:center; justify-content:center;">
-                        <span class="material-icons-outlined" style="font-size:22px;">qr_code_2</span>
+        <div class="sv-qr-panel">
+            <div class="sv-qr-panel-head">
+                <div class="sv-qr-panel-title-wrap">
+                    <div class="sv-qr-panel-icon ${todasOk ? 'ok' : 'active'}">
+                        <span class="material-icons-outlined">qr_code_2</span>
                     </div>
                     <div>
-                        <h3 style="margin:0; font-size:16px; color:#0b2341; font-weight:800;">
-                            Painel SENAIVEST — Retorno de Ferramentas das Bancadas (QR Code)
-                        </h3>
-                        <p style="margin:2px 0 0; font-size:12px; color:#64748b;">
-                            ${todasOk
-                                ? '✅ Todas as tesouras, fitas métricas e desmanchadores retornaram às prateleiras!'
-                                : `Monitoramento automático: ${naPrateleira}/${lista.length} na prateleira • ${emUso} em uso • ${comFalta} pendência(s)`}
-                        </p>
+                        <h3 class="sv-qr-panel-title">Retorno de Ferramentas (QR)</h3>
+                        <div class="sv-qr-summary-pills">
+                            <span class="sv-qr-stat ok">✔ ${naPrateleira}/${lista.length} OK</span>
+                            ${emUso > 0 ? `<span class="sv-qr-stat use">${emUso} em uso</span>` : ''}
+                            ${comFalta > 0 ? `<span class="sv-qr-stat err">${comFalta} pendência(s)</span>` : ''}
+                        </div>
                     </div>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="secondary-btn" onclick="window.imprimirEtiquetasQRMicroAlmox()" style="font-size:12px; padding:7px 12px; font-weight:700;">
-                        <span class="material-icons-outlined" style="font-size:16px; margin-right:4px;">qr_code</span> Imprimir QR Codes das Máquinas
+                <div class="sv-qr-panel-actions">
+                    <button type="button" class="sv-qr-btn icon" onclick="window.imprimirEtiquetasQRMicroAlmox()" title="Imprimir QR Codes das Máquinas">
+                        <span class="material-icons-outlined">print</span>
                     </button>
-                    <button type="button" class="primary-btn" onclick="window.dispararNotificacaoDevolucaoFerramentas(false)" style="background:#0b2341; font-size:12px; padding:7px 14px; font-weight:700;">
-                        <span class="material-icons-outlined" style="font-size:16px; margin-right:4px; color:#fde047;">notifications_active</span> Solicitar Devolução (Fim de Aula)
+                    <button type="button" class="sv-qr-btn primary" onclick="window.dispararNotificacaoDevolucaoFerramentas(false)">
+                        <span class="material-icons-outlined">notifications_active</span> Devolução
                     </button>
+                    ${modoCompacto && todasOk ? `
+                        <button type="button" class="sv-qr-btn ghost" onclick="window.svTogglePainelFerramentasQR(this)">
+                            ${mostrarLista ? 'Ocultar' : 'Ver bancadas'}
+                        </button>
+                    ` : ''}
                 </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:12px;">
-                ${cardsMaquinas}
-            </div>
+            ${mostrarLista ? `<div class="sv-qr-bench-grid">${cardsMaquinas}</div>` : ''}
         </div>
     `;
 };
@@ -18232,7 +18215,12 @@ window.processarMaterialImpressoPorFoto = function(event) {
     }
 };
 
-// 11. Exibir Etiqueta de Código de Barras e Botão de Leitura Rápida também na Consulta Rápida do Painel do Professor
+// 11. Consulta Rápida de Estoque sintetizada e objetiva (Site + App)
+window.svToggleEstoqueRapidoTodos = function() {
+    window._svEstoqueRapidoExpanded = !window._svEstoqueRapidoExpanded;
+    window.filtrarEstoqueRapidoProfessor();
+};
+
 window.filtrarEstoqueRapidoProfessor = function(query) {
     const container = document.getElementById('prof-stock-items-container');
     if (!container) return;
@@ -18254,60 +18242,65 @@ window.filtrarEstoqueRapidoProfessor = function(query) {
     });
 
     if (filtrados.length === 0) {
-        container.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--text-secondary); font-size: 13px;">Nenhum material encontrado com os filtros atuais.</div>`;
+        container.innerHTML = `<div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: var(--text-secondary); font-size: 13px;">Nenhum material encontrado com os filtros atuais.</div>`;
         return;
     }
 
-    container.innerHTML = '';
-    filtrados.forEach(m => {
+    const limitePadrao = 6;
+    const mostrarTodos = !!q || !!window._svEstoqueRapidoExpanded || filtrados.length <= limitePadrao;
+    const visiveis = mostrarTodos ? filtrados : filtrados.slice(0, limitePadrao);
+
+    let html = visiveis.map(m => {
         const isBorrowed = m.almoxOrigem && m.almoxAtual && (m.almoxOrigem !== m.almoxAtual);
         const cod = m.cod || m.codigo || 'MAT-001';
         const safeCod = String(cod).replace(/'/g, "\\'");
-        const ean = m.codigoBarras || window.gerarCodigoBarrasEAN13(cod);
+        const safeSala = String(m.almoxAtual || '').replace(/'/g, "\\'");
+        const qtdNum = parseFloat(m.qtd) || 0;
+        const qtdClass = qtdNum <= 5 ? 'critical' : (qtdNum <= 12 ? 'low' : 'ok');
         const qtdAvariada = parseFloat(m.qtdAvariada) || 0;
         const reservas = Array.isArray(m.registrosCard) ? m.registrosCard.filter(r => r && !r.regularizado && r.aguardandoLeituraBarras) : [];
 
-        container.innerHTML += `
-            <div class="prof-stock-mini-card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                    <div>
-                        <div style="font-size:10.5px; font-weight:800; color:#0284c7; font-family:monospace;">🏷️ EAN: ${ean} &bull; ${cod}</div>
-                        <h4 style="margin:2px 0 0; font-size:14px; font-weight:800; color:#0b2341;">${m.nome}</h4>
+        const flags = [];
+        if (reservas.length > 0) flags.push(`<span class="sv-stock-flag warn">⏳ ${reservas.length} reserva</span>`);
+        if (qtdAvariada > 0) flags.push(`<span class="sv-stock-flag err">⚠️ ${qtdAvariada} avaria</span>`);
+        if (isBorrowed) flags.push(`<span class="sv-stock-flag info">⇄ ${m.almoxOrigem}</span>`);
+
+        return `
+            <div class="prof-stock-mini-card sv-stock-row" onclick="abrirSala('${safeSala}')" title="Abrir ${m.almoxAtual || 'sala'}">
+                <div class="sv-stock-row-left">
+                    <div class="sv-stock-row-name">${m.nome}</div>
+                    <div class="sv-stock-row-meta">
+                        <span>${m.almoxAtual || 'Almoxarifado'}</span>
+                        <span>&bull;</span>
+                        <span>${m.local || 'Prateleira'}</span>
                     </div>
-                    <span style="font-size:14px; font-weight:800; background:#e0f2fe; color:#0369a1; padding:3px 8px; border-radius:6px; white-space:nowrap;">
-                        ${m.qtd} un.
-                    </span>
+                    ${flags.length > 0 ? `<div class="sv-stock-row-flags">${flags.join('')}</div>` : ''}
                 </div>
-                <div style="font-size:12px; color:var(--text-secondary); display:flex; justify-content:space-between; align-items:center;">
-                    <span><span class="material-icons-outlined" style="font-size:13px; vertical-align:middle;">meeting_room</span> ${m.almoxAtual}</span>
-                    <span style="font-weight:600; color:#475569;">${m.local || 'Prateleira'}</span>
-                </div>
-                ${reservas.length > 0 ? `
-                    <div style="font-size:11px; color:#92400e; background:#fffbeb; border:1px solid #fcd34d; padding:4px 8px; border-radius:6px; font-weight:700;">
-                        ⏳ ${reservas.length} reserva(s) no plano aguardando bipar na sala
-                    </div>
-                ` : ''}
-                ${qtdAvariada > 0 ? `
-                    <div style="font-size:11px; color:#b91c1c; background:#fef2f2; padding:3px 8px; border-radius:4px; font-weight:700;">
-                        ⚠️ Baixas por Avaria: ${qtdAvariada} un.
-                    </div>
-                ` : ''}
-                ${isBorrowed ? `
-                    <div style="font-size:11px; color:#c2410c; background:#fff7ed; padding:3px 8px; border-radius:4px; display:flex; align-items:center; gap:4px;">
-                        <span class="material-icons-outlined" style="font-size:12px;">info</span> Emprestado de ${m.almoxOrigem}
-                    </div>
-                ` : ''}
-                <div style="display:flex; gap:5px; margin-top:4px; flex-wrap:wrap;">
-                    <button type="button" class="primary-btn" onclick="window.abrirModalLeitorCodigoBarras('${safeCod}', 'saida_aula')" style="flex:1.2; background:#0284c7; font-size:11px; padding:6px 8px; justify-content:center;">
-                        <span class="material-icons-outlined" style="font-size:14px; margin-right:3px;">qr_code_scanner</span> Ler / Baixa
-                    </button>
-                    <button type="button" class="secondary-btn" onclick="abrirSala('${m.almoxAtual}')" style="flex:1; font-size:11px; padding:6px 8px; justify-content:center;">
-                        Ver Sala ➔
+                <div class="sv-stock-row-right">
+                    <span class="sv-stock-qty ${qtdClass}">${m.qtd} un.</span>
+                    <button type="button" class="sv-stock-scan-btn" onclick="event.stopPropagation(); window.abrirModalLeitorCodigoBarras('${safeCod}', 'saida_aula')" title="Ler código / dar baixa">
+                        <span class="material-icons-outlined">qr_code_scanner</span>
+                        <span>Bipar</span>
                     </button>
                 </div>
             </div>
         `;
-    });
+    }).join('');
+
+    if (!q && filtrados.length > limitePadrao) {
+        html += `
+            <div class="sv-stock-toggle-wrap">
+                <button type="button" class="sv-stock-toggle-btn" onclick="window.svToggleEstoqueRapidoTodos()">
+                    ${mostrarTodos
+                        ? `Recolher lista (mostrando ${filtrados.length})`
+                        : `Ver todos os ${filtrados.length} materiais`}
+                    <span class="material-icons-outlined">${mostrarTodos ? 'expand_less' : 'expand_more'}</span>
+                </button>
+            </div>
+        `;
+    }
+
+    container.innerHTML = html;
 };
 
 // Inicializar padronização de códigos de barras e atualizar telas ao carregar o sistema

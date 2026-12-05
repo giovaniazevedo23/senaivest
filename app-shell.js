@@ -771,6 +771,12 @@
   }
 
   function applyMobileProfStockLimit() {
+    var oldBtn = document.getElementById('sv-prof-stock-more-btn');
+    if (oldBtn && oldBtn.parentNode) oldBtn.parentNode.removeChild(oldBtn);
+    return;
+  }
+
+  function _legacyApplyMobileProfStockLimitUnused() {
     if (window.innerWidth > 900 && !document.documentElement.classList.contains('capacitor-android')) {
       return;
     }

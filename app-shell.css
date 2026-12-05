@@ -78,7 +78,7 @@ html.capacitor-android .cookie-banner {
         min-height: 100dvh;
         width: 100%;
         padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
-        background: linear-gradient(175deg, #0b2341 0%, #102e54 34%, #f1f5f9 34.2%, #f1f5f9 100%);
+        background: linear-gradient(180deg, #e8f1fc 0%, #f4f7fb 36%, #f1f5f9 100%);
         box-sizing: border-box;
     }
 
@@ -87,16 +87,16 @@ html.capacitor-android .cookie-banner {
         max-width: 400px;
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 16px;
     }
 
     .sv-nlogin-brand {
         text-align: center;
-        color: #ffffff;
+        color: #0b2341;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
     }
 
     .sv-nlogin-logo-wrap {
@@ -108,7 +108,8 @@ html.capacitor-android .cookie-banner {
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        border: 1.5px solid #dbeafe;
+        box-shadow: 0 8px 22px rgba(11, 35, 65, 0.1);
         margin-bottom: 4px;
     }
 
@@ -120,17 +121,17 @@ html.capacitor-android .cookie-banner {
 
     .sv-nlogin-title {
         margin: 0;
-        font-size: 23px;
+        font-size: 24px;
         font-weight: 900;
         letter-spacing: -0.4px;
-        color: #ffffff;
+        color: #0b2341;
     }
 
     .sv-nlogin-sub {
         margin: 0;
-        font-size: 12.5px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.78);
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
     }
 
     .sv-nlogin-fb-pill {
@@ -142,9 +143,10 @@ html.capacitor-android .cookie-banner {
         border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
-        background: rgba(255, 255, 255, 0.14);
-        color: #e2e8f0;
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
     .sv-nlogin-fb-dot {
@@ -702,12 +704,14 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-home-hero {
-        background: linear-gradient(145deg, #0b2341 0%, #153a6b 65%, #1d4ed8 100%);
-        color: #ffffff;
+        background: #ffffff;
+        color: #0b2341;
         border-radius: 20px;
-        padding: 16px;
-        box-shadow: 0 10px 26px rgba(11, 35, 65, 0.22);
-        margin-bottom: 16px;
+        padding: 15px;
+        border: 1px solid #e2e8f0;
+        border-top: 3px solid #0b2341;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        margin-bottom: 14px;
     }
 
     .sv-home-hero-top {
@@ -721,14 +725,14 @@ html.capacitor-android .cookie-banner {
     .sv-home-greeting {
         font-size: 12px;
         font-weight: 600;
-        color: #bae6fd;
+        color: #64748b;
         line-height: 1.2;
     }
 
     .sv-home-username {
-        font-size: 20px !important;
+        font-size: 19px !important;
         font-weight: 800;
-        color: #ffffff !important;
+        color: #0b2341 !important;
         margin: 2px 0 0 !important;
         line-height: 1.2;
     }
@@ -739,18 +743,19 @@ html.capacitor-android .cookie-banner {
         gap: 5px;
         padding: 8px 13px;
         border-radius: 999px;
-        border: 1px solid rgba(56, 189, 248, 0.5);
-        background: rgba(56, 189, 248, 0.18);
+        border: none;
+        background: #0b2341;
         color: #ffffff;
         font-size: 12.5px !important;
         font-weight: 800;
         cursor: pointer;
         flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(11, 35, 65, 0.2);
     }
 
     .sv-home-scan-pill .material-icons-outlined {
-        font-size: 18px;
-        color: #7dd3fc;
+        font-size: 17px;
+        color: #38bdf8;
     }
 
     .sv-home-scan-pill:active {
@@ -762,17 +767,17 @@ html.capacitor-android .cookie-banner {
         display: flex;
         align-items: center;
         gap: 9px;
-        padding: 11px 13px;
-        border-radius: 13px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        background: rgba(255, 255, 255, 0.96);
+        padding: 10px 13px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
         color: #64748b;
         font-size: 13px !important;
         font-weight: 600;
         text-align: left;
         cursor: pointer;
         margin-bottom: 12px;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+        box-shadow: none;
     }
 
     .sv-home-search-trigger .material-icons-outlined {
@@ -789,6 +794,7 @@ html.capacitor-android .cookie-banner {
 
     .sv-home-search-trigger:active {
         transform: scale(0.99);
+        background: #eff6ff;
     }
 
     .sv-home-kpis {
@@ -798,15 +804,15 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-kpi-pill {
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 13px;
-        padding: 9px 6px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 8px 6px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #ffffff;
+        color: #0b2341;
         cursor: pointer;
         gap: 1px;
     }
@@ -815,18 +821,23 @@ html.capacitor-android .cookie-banner {
         font-size: 17px;
         font-weight: 800;
         line-height: 1.1;
-        color: #ffffff;
+        color: #0b2341;
     }
 
     .sv-kpi-pill span {
         font-size: 10.5px;
-        font-weight: 600;
-        color: #cbd5e1;
+        font-weight: 700;
+        color: #64748b;
     }
 
     .sv-kpi-pill.alert {
-        background: rgba(239, 68, 68, 0.25);
-        border-color: rgba(252, 165, 165, 0.5);
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+
+    .sv-kpi-pill.alert strong,
+    .sv-kpi-pill.alert span {
+        color: #dc2626;
     }
 
     .sv-kpi-pill:active {
