@@ -1442,6 +1442,7 @@
             title: 'Gestão & Controle',
             items: [
               { title: 'Relatório Semanal', sub: 'Indicadores, atrasos e exportação em PDF', icon: 'assessment', bg: '#eff6ff', color: '#1d4ed8', action: "window.SenaiVestAppShell.openModule('view-relatorio-semanal')" },
+              { title: 'Boletins & Auditoria', sub: 'Avaliar, autenticar e alterar status', icon: 'fact_check', bg: '#fef2f2', color: '#dc2626', action: "window.SenaiVestAppShell.openModule('view-processos')" },
               { title: 'Monitoramento de Labs', sub: 'Status das salas e fluxo em tempo real', icon: 'meeting_room', bg: '#ecfdf5', color: '#047857', action: "window.SenaiVestAppShell.openModule('view-monitoramento')" },
               { title: 'Acompanhamento', sub: 'Histórico detalhado de turmas e empréstimos', icon: 'people', bg: '#f5f3ff', color: '#6d28d9', action: "window.SenaiVestAppShell.openModule('view-acompanhamento')" }
             ]
@@ -1661,6 +1662,8 @@
     if (titleEl) {
       if (viewId === 'view-sala-detalhe' && window.salaAbertaAtual) {
         titleEl.textContent = window.salaAbertaAtual;
+      } else if (viewId === 'view-processos' && role === 'Coordenação') {
+        titleEl.textContent = 'Boletins & Auditoria';
       } else {
         titleEl.textContent = VIEW_TITLES[viewId] || 'SenaiVest';
       }

@@ -1626,6 +1626,7 @@ function initApp() {
             menu.innerHTML += `<li class="nav-item" onclick="nav('view-planos', this); if(typeof renderPlanosGeral === 'function') renderPlanosGeral();"><span class="material-icons-outlined">menu_book</span> <span class="nav-text">Todos os Planos</span></li>`;
             menu.innerHTML += `<li class="nav-item" onclick="nav('view-monitoramento', this)"><span class="material-icons-outlined">meeting_room</span> <span class="nav-text">Monitoramento</span></li>`;
             menu.innerHTML += `<li class="nav-item" onclick="nav('view-acompanhamento', this)"><span class="material-icons-outlined">people</span> <span class="nav-text">Acompanhamento</span></li>`;
+            menu.innerHTML += `<li class="nav-item" onclick="nav('view-processos', this); if(typeof switchBoletimTab === 'function') switchBoletimTab('lista');"><span class="material-icons-outlined">fact_check</span> <span class="nav-text">Boletins &amp; Auditoria</span></li>`;
             menu.innerHTML += `<li class="nav-item" onclick="nav('view-notificacoes', this)"><span class="material-icons-outlined">campaign</span> <span class="nav-text">Avisos</span></li>`;
             nav('view-dashboard-coord', menu.firstElementChild);
             if (typeof renderCoordDashboard === 'function') renderCoordDashboard();
@@ -5031,7 +5032,15 @@ window.abrirDetalhesBoletim = function(id) {
     document.getElementById('md-bol-titulo').innerText = `${b.tipo} - ${b.material || 'Material'}`;
     document.getElementById('md-bol-codigo').innerText = b.id;
     document.getElementById('md-bol-categoria').innerText = b.tipo;
-    document.getElementById('md-bol-status-select').value = b.status || 'Pendente';
+    const statusSelect = document.getElementById('md-bol-status-select');
+    if (statusSelect) {
+        statusSelect.value = b.status || 'Pendente';
+        const isCoordAudit = !!(typeof currentUser !== 'undefined' && currentUser && String(currentUser.role || '').toLowerCase().includes('coord'));
+        statusSelect.disabled = !isCoordAudit;
+        statusSelect.title = isCoordAudit ? 'Alterar status e autenticar boletim (Coordenação)' : 'Somente a Coordenação pode avaliar e alterar o status';
+        statusSelect.style.opacity = isCoordAudit ? '1' : '0.75';
+        statusSelect.style.cursor = isCoordAudit ? 'pointer' : 'not-allowed';
+    }
 
     document.getElementById('md-bol-data').innerText = b.data || 'Hoje';
     document.getElementById('md-bol-escola').innerText = b.escola || 'SENAI Centro de Formação Cândido Atahyde';
@@ -5067,17 +5076,74 @@ window.abrirDetalhesBoletim = function(id) {
 
 window.alterarStatusBoletimModal = function(novoStatus) {
     if (!boletimEmVisualizacao) return;
+    const isCoordAudit = !!(typeof currentUser !== 'undefined' && currentUser && String(currentUser.role || '').toLowerCase().includes('coord'));
+    if (!isCoordAudit) {
+        alert('Somente a Coordenação pode avaliar, autenticar e alterar o status dos boletins.');
+        const sel = document.getElementById('md-bol-status-select');
+        if (sel) sel.value = boletimEmVisualizacao.status || 'Pendente';
+        return;
+    }
+
+    const avaliador = (currentUser && currentUser.nome) ? currentUser.nome : 'Coordenação';
+    const avaliadoEm = new Date().toLocaleString('pt-BR');
     boletimEmVisualizacao.status = novoStatus;
-    
-    // Atualizar no Cloud Firestore
+    boletimEmVisualizacao.avaliadoPor = avaliador;
+    boletimEmVisualizacao.avaliadoEm = avaliadoEm;
+
+    // Atualizar no Cloud Firestore em tempo real
     if (db && boletimEmVisualizacao.id) {
-        db.collection('boletins').doc(boletimEmVisualizacao.id).set({ status: novoStatus }, { merge: true }).catch(console.warn);
+        db.collection('boletins').doc(boletimEmVisualizacao.id).set({
+            status: novoStatus,
+            avaliadoPor: avaliador,
+            avaliadoEm: avaliadoEm
+        }, { merge: true }).catch(console.warn);
     }
 
     localStorage.setItem('senaivest_processos', JSON.stringify(mockProcessos));
     renderProcessos();
-    alert(`Status do boletim ${boletimEmVisualizacao.id} atualizado para: ${novoStatus}`);
+    if (typeof window.mostrarToast === 'function') {
+        window.mostrarToast('Boletim Autenticado', `Status de ${boletimEmVisualizacao.id} atualizado para "${novoStatus}" por ${avaliador}.`, 'success');
+    } else {
+        alert(`Status do boletim ${boletimEmVisualizacao.id} atualizado para: ${novoStatus}`);
+    }
 };
+
+// Listener em tempo real de Boletins (Cloud Firestore) — Coordenação recebe e autentica ao vivo
+window.iniciarSyncTempoRealBoletinsFirestore = function() {
+    if (window._svBoletinsFirestoreSyncAtivo) return;
+    if (typeof db === 'undefined' || !db) {
+        setTimeout(window.iniciarSyncTempoRealBoletinsFirestore, 1200);
+        return;
+    }
+    window._svBoletinsFirestoreSyncAtivo = true;
+    try {
+        db.collection('boletins').onSnapshot(snapshot => {
+            if (!Array.isArray(window.mockProcessos)) window.mockProcessos = [];
+            let alterou = false;
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if (!data) return;
+                const idBol = String(data.id || doc.id);
+                const idx = window.mockProcessos.findIndex(x => x && String(x.id) === idBol);
+                const merged = Object.assign({ id: idBol }, data);
+                if (idx === -1) {
+                    window.mockProcessos.unshift(merged);
+                    alterou = true;
+                } else if (JSON.stringify(window.mockProcessos[idx]) !== JSON.stringify(Object.assign({}, window.mockProcessos[idx], merged))) {
+                    window.mockProcessos[idx] = Object.assign({}, window.mockProcessos[idx], merged);
+                    alterou = true;
+                }
+            });
+            if (alterou) {
+                try { localStorage.setItem('senaivest_processos', JSON.stringify(window.mockProcessos)); } catch (e) {}
+                if (typeof renderProcessos === 'function') renderProcessos();
+            }
+        }, err => console.warn('Aviso onSnapshot boletins:', err));
+    } catch (e) {
+        window._svBoletinsFirestoreSyncAtivo = false;
+    }
+};
+setTimeout(window.iniciarSyncTempoRealBoletinsFirestore, 1000);
 
 window.abrirChatDoBoletimAtual = function() {
     if (!boletimEmVisualizacao) return;
