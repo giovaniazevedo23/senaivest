@@ -3612,10 +3612,10 @@ input:checked + .slider:before {
 html, body {
     width: 100% !important;
     max-width: 100vw !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     -webkit-text-size-adjust: 100% !important;
     text-size-adjust: 100% !important;
-    touch-action: manipulation;
+    touch-action: pan-y;
 }
 
 * {
@@ -3623,8 +3623,8 @@ html, body {
 }
 
 @media (max-width: 768px) {
-    /* Font-size 16px impede o iOS Safari e Android Chrome de dar zoom automático ao focar campos */
-    input, select, textarea, button {
+    /* Font-size 16px apenas em campos de texto/seleção (evita zoom automático sem estourar botões) */
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea {
         font-size: 16px !important;
     }
 
@@ -3784,15 +3784,15 @@ html, body {
    SENAIVEST v4.4 - FIXES: SIDEBAR NUNCA CORTA & MARCAÇÃO ATIVA DEFINITIVA
    ========================================================================= */
 
-/* Impede transbordamento horizontal da página inteira */
+/* Impede transbordamento horizontal sem travar rolagem vertical ou position:sticky */
 html, body {
     max-width: 100vw !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
 }
 
 .app-container {
     max-width: 100vw !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
 }
 
 /* Sidebar estável e sem cortes horizontais ou encolhimento */
@@ -3853,14 +3853,14 @@ html, body {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     box-sizing: border-box !important;
 }
 
 .views-container {
     max-width: 100% !important;
     box-sizing: border-box !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
 }
 
 /* Modal da Planta dos Laboratórios */
@@ -3910,7 +3910,7 @@ html, body {
     display: flex !important;
     flex-direction: column !important;
     box-sizing: border-box !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
 }
 
 /* Logotipo no tamanho normal original (150px de largura, proporcional e centralizado) */
@@ -4214,7 +4214,13 @@ html, body {
 /* ========================================================================= */
 body.modal-open {
     overflow: hidden !important;
-    touch-action: none !important;
+}
+
+.modal {
+    z-index: 3000 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
 }
 
 .chat-messages-container,
@@ -4223,6 +4229,7 @@ body.modal-open {
 .modal-content {
     overscroll-behavior: contain !important;
     -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
 }
 
 /* Ocultar rigorosamente qualquer alerta de aula expirada ou cobrança de foto no Portal do Aluno */
@@ -4629,4 +4636,160 @@ html.capacitor-android #btn-top-baixar-app {
     .app-modal-qr-box {
         display: none;
     }
+}
+
+/* =========================================================================
+   SENAIVEST v6.5 — MENU "FERRAMENTAS" DESPOLUÍDO & REFINAMENTO VISUAL WEB
+   ========================================================================= */
+.sv-header-actions-clean {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sv-tools-dropdown {
+    position: relative;
+    display: inline-flex;
+}
+
+.sv-tools-trigger {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0b2341 !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.sv-tools-trigger:hover {
+    border-color: #0b2341 !important;
+    background: #f8fafc !important;
+}
+
+.sv-tools-dropdown.open .sv-tools-trigger {
+    border-color: #0b2341 !important;
+    background: #eff6ff !important;
+}
+
+.sv-tools-dropdown.open .sv-tools-trigger .sv-chevron {
+    transform: rotate(180deg);
+}
+
+.sv-tools-trigger .sv-chevron {
+    transition: transform 0.18s ease;
+    color: #64748b;
+}
+
+.sv-tools-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 290px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: 0 18px 40px rgba(11, 35, 65, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+    z-index: 1500;
+    animation: svMenuPop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sv-tools-dropdown.open .sv-tools-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+@keyframes svMenuPop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sv-tools-menu-group {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #64748b;
+    padding: 8px 10px 4px;
+}
+
+.sv-tools-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.14s ease;
+}
+
+.sv-tools-item:hover {
+    background: #f1f5f9;
+}
+
+.sv-tools-item-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sv-tools-item-icon .material-icons-outlined {
+    font-size: 19px;
+}
+
+.sv-tools-item-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sv-tools-item-body strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.sv-tools-item-body small {
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.3;
+    margin-top: 1px;
+}
+
+/* Refinamento visual dos cards de Consulta Rápida no Desktop */
+.prof-stock-widget {
+    border-radius: 18px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+.prof-stock-mini-card {
+    border-radius: 14px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease !important;
+}
+
+.prof-stock-mini-card:hover {
+    border-color: #93c5fd !important;
+    box-shadow: 0 6px 18px rgba(11, 35, 65, 0.08) !important;
 }

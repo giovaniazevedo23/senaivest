@@ -24,7 +24,12 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         if (this.bridge != null && this.bridge.getWebView() != null) {
-            this.bridge.getWebView().addJavascriptInterface(
+            WebView webView = this.bridge.getWebView();
+            webView.setVerticalScrollBarEnabled(true);
+            webView.setHorizontalScrollBarEnabled(false);
+            webView.setOverScrollMode(WebView.OVER_SCROLL_IF_CONTENT_SCROLLS);
+            webView.setNestedScrollingEnabled(true);
+            webView.addJavascriptInterface(
                 new SenaiVestAndroidBridge(),
                 "SenaiVestAndroid"
             );

@@ -1,13 +1,17 @@
 /* ==========================================================================
-   SenaiVest — App-First Native Mobile Shell (Android APK + Mobile Web)
+   SenaiVest — App-First Native Mobile Shell (Android APK + Mobile Web) v6.4
    Ativado no aplicativo Android (html.capacitor-android) e em telas <= 900px.
    Mantém 100% intacto o layout desktop em navegadores (> 900px).
    ========================================================================== */
 
-/* Oculto no Desktop web tradicional */
+/* Elementos exclusivos do App — ocultos no Desktop web tradicional */
 .sv-app-topbar,
 .sv-app-bottom-nav,
-.sv-search-close-btn {
+.sv-app-home-root,
+.sv-search-sheet,
+.sv-search-close-btn,
+.sv-native-login-screen,
+.sv-tools-sheet {
     display: none;
 }
 
@@ -18,42 +22,333 @@ html.capacitor-android .cookie-banner {
 }
 
 /* ==========================================================================
-   REGRAS APP-FIRST: ATIVADAS EM <= 900px E NO APP ANDROID NATIVO
+   REGRAS APP-FIRST: CELULARES (<= 900px) E APLICATIVO ANDROID
    ========================================================================== */
 @media (max-width: 900px) {
-    /* 1. Remover elementos de "site" (sidebar lateral, nav antiga de aluno, rodapé web) */
+    /* 1. Remover elementos de "site" e blocos redundantes de desktop */
     .sidebar,
     #app-sidebar,
     #sidebar-mobile-backdrop,
     #btn-mobile-menu,
     #aluno-mobile-tabs-top,
     #aluno-mobile-bottom-nav,
-    .app-official-footer {
+    .app-official-footer,
+    .top-header,
+    .sv-desktop-only-block {
         display: none !important;
     }
 
-    html,
+    /* 2. Rolagem vertical 100% livre, fluida e sem travamentos no Android WebView */
+    html {
+        background: #f1f5f9 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100% !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior-y: contain;
+    }
+
     body {
         background: #f1f5f9 !important;
-        overscroll-behavior-y: none;
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
+        height: auto !important;
+        min-height: 100% !important;
+        position: static !important;
         -webkit-tap-highlight-color: transparent;
     }
 
-    /* 2. Telas de Login e Cadastro com cara de Aplicativo Nativo */
+    body.sv-search-sheet-open,
+    body.sv-tools-sheet-open {
+        overflow: hidden !important;
+    }
+
+    /* Ocultar a tela de login do site no mobile/app e exibir o Login Nativo App-First */
+    body.sv-native-login-active #login-screen,
+    body.sv-native-login-active #login-screen.active {
+        display: none !important;
+    }
+
+    .sv-native-login-screen.active {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100dvh;
+        width: 100%;
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(175deg, #0b2341 0%, #102e54 34%, #f1f5f9 34.2%, #f1f5f9 100%);
+        box-sizing: border-box;
+    }
+
+    .sv-nlogin-inner {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .sv-nlogin-brand {
+        text-align: center;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sv-nlogin-logo-wrap {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: #ffffff;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        margin-bottom: 4px;
+    }
+
+    .sv-nlogin-logo-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .sv-nlogin-title {
+        margin: 0;
+        font-size: 23px;
+        font-weight: 900;
+        letter-spacing: -0.4px;
+        color: #ffffff;
+    }
+
+    .sv-nlogin-sub {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .sv-nlogin-fb-pill {
+        margin-top: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.14);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .sv-nlogin-fb-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #facc15;
+    }
+
+    .sv-nlogin-fb-pill.online .sv-nlogin-fb-dot { background: #22c55e; }
+    .sv-nlogin-fb-pill.offline .sv-nlogin-fb-dot { background: #ef4444; }
+
+    .sv-nlogin-card {
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 20px 18px;
+        box-shadow: 0 14px 36px rgba(11, 35, 65, 0.12);
+        border: 1px solid #e2e8f0;
+    }
+
+    .sv-nlogin-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 14px;
+        margin-bottom: 18px;
+    }
+
+    .sv-nlogin-tab {
+        border: none;
+        background: transparent;
+        color: #475569;
+        border-radius: 11px;
+        padding: 9px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 11.5px !important;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .sv-nlogin-tab .material-icons-outlined {
+        font-size: 19px;
+    }
+
+    .sv-nlogin-tab.active {
+        background: #0b2341;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(11, 35, 65, 0.22);
+    }
+
+    .sv-nlogin-field {
+        margin-bottom: 14px;
+    }
+
+    .sv-nlogin-field label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #334155;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 6px;
+    }
+
+    .sv-nlogin-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .sv-nlogin-field-icon {
+        position: absolute;
+        left: 13px;
+        font-size: 19px;
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .sv-nlogin-input-wrap input {
+        width: 100%;
+        height: 48px;
+        padding: 0 42px 0 42px;
+        border-radius: 13px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 15.5px !important;
+        font-weight: 600;
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .sv-nlogin-input-wrap input:focus {
+        border-color: #0b2341;
+        background: #ffffff;
+    }
+
+    .sv-nlogin-eye {
+        position: absolute;
+        right: 6px;
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sv-nlogin-help-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: -2px 0 16px;
+    }
+
+    .sv-nlogin-link-btn {
+        border: none;
+        background: transparent;
+        color: #1e40af;
+        font-size: 12px !important;
+        font-weight: 700;
+        padding: 4px 2px;
+        cursor: pointer;
+    }
+
+    .sv-nlogin-submit {
+        width: 100%;
+        height: 50px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0b2341 0%, #163a6b 100%);
+        color: #ffffff;
+        font-size: 15px !important;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(11, 35, 65, 0.26);
+    }
+
+    .sv-nlogin-submit:active {
+        transform: scale(0.985);
+    }
+
+    .sv-nlogin-submit:disabled {
+        opacity: 0.72;
+    }
+
+    .sv-nlogin-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 13px;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .sv-nlogin-register-btn {
+        border: none;
+        background: transparent;
+        color: #0b2341;
+        font-size: 13px !important;
+        font-weight: 800;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 4px 2px;
+    }
+
+    /* Corrigir tamanho de fonte em botões (mantendo 16px só em inputs para evitar zoom) */
+    button,
+    .primary-btn,
+    .secondary-btn {
+        font-size: 13px !important;
+    }
+
+    /* 3. Telas de Login e Cadastro com cara de Aplicativo Nativo */
     .login-container.active {
         padding: 0 !important;
-        background: linear-gradient(180deg, #0b2341 0%, #143663 34%, #f1f5f9 34%, #f1f5f9 100%) !important;
+        background: #f1f5f9 !important;
         align-items: stretch !important;
         justify-content: flex-start !important;
-        min-height: 100vh !important;
         min-height: 100dvh !important;
+        height: auto !important;
+        overflow: visible !important;
     }
 
     .login-container .login-box {
         flex-direction: column !important;
         width: 100% !important;
         max-width: 100% !important;
-        min-height: 100vh !important;
         min-height: 100dvh !important;
         border-radius: 0 !important;
         box-shadow: none !important;
@@ -63,7 +358,7 @@ html.capacitor-android .cookie-banner {
 
     .login-container .login-image-side {
         width: 100% !important;
-        padding: calc(22px + env(safe-area-inset-top, 0px)) 20px 24px !important;
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 22px !important;
         background: linear-gradient(155deg, #0b2341 0%, #163a6b 100%) !important;
         text-align: center !important;
         align-items: center !important;
@@ -74,25 +369,24 @@ html.capacitor-android .cookie-banner {
     }
 
     .login-container .login-image-side > div:first-child {
-        max-width: 148px !important;
-        padding: 12px 16px !important;
-        border-radius: 18px !important;
-        margin-bottom: 12px !important;
+        max-width: 132px !important;
+        padding: 10px 14px !important;
+        border-radius: 16px !important;
+        margin-bottom: 10px !important;
     }
 
     .login-container .login-image-side h2 {
-        font-size: 20px !important;
+        font-size: 19px !important;
         margin-bottom: 4px !important;
     }
 
     .login-container .login-image-side > p {
-        font-size: 12.5px !important;
+        font-size: 12px !important;
         line-height: 1.45 !important;
-        max-width: 320px !important;
+        max-width: 310px !important;
         margin: 0 auto !important;
     }
 
-    /* Card "Nossa História" já existe em botão discreto abaixo dos perfis; libera espaço no topo */
     .login-container .login-historia-card {
         display: none !important;
     }
@@ -100,30 +394,31 @@ html.capacitor-android .cookie-banner {
     .login-container .login-form-side {
         width: 100% !important;
         flex: 1 1 auto !important;
-        padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+        min-height: auto !important;
+        padding: 18px 16px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
         background: transparent !important;
+        justify-content: flex-start !important;
     }
 
     .login-container .login-header {
-        margin-bottom: 16px !important;
+        margin-bottom: 14px !important;
     }
 
     .login-container .login-header h2 {
-        font-size: 19px !important;
+        font-size: 18px !important;
         color: #0b2341 !important;
-        margin-bottom: 4px !important;
+        margin-bottom: 3px !important;
     }
 
     .login-container .login-header p {
-        font-size: 13px !important;
+        font-size: 12.5px !important;
         color: #64748b !important;
     }
 
-    /* Perfis de login em cartões horizontais estilo app */
     .login-container .login-profile-cards.landscape {
         display: flex !important;
         flex-direction: column !important;
-        gap: 11px !important;
+        gap: 10px !important;
     }
 
     .login-container .login-profile-cards .profile-card {
@@ -156,15 +451,15 @@ html.capacitor-android .cookie-banner {
     }
 
     .login-container .login-profile-cards .profile-card .prof-icon {
-        width: 48px !important;
-        height: 48px !important;
+        width: 46px !important;
+        height: 46px !important;
         border-radius: 14px !important;
         margin: 0 !important;
         flex-shrink: 0 !important;
     }
 
     .login-container .login-profile-cards .profile-card h3 {
-        font-size: 15.5px !important;
+        font-size: 15px !important;
         font-weight: 800 !important;
         color: #0f172a !important;
         margin: 0 !important;
@@ -181,45 +476,54 @@ html.capacitor-android .cookie-banner {
 
     .login-container .login-input {
         font-size: 16px !important;
-        min-height: 48px !important;
+        min-height: 46px !important;
         border-radius: 12px !important;
     }
 
     .login-container .login-btn {
-        min-height: 50px !important;
+        min-height: 48px !important;
         border-radius: 12px !important;
         font-size: 15px !important;
         font-weight: 800 !important;
     }
 
-    /* 3. Container principal do App (visível apenas quando .active) */
+    /* 4. Container Principal do App */
     .app-container.active {
         display: block !important;
-        min-height: 100vh !important;
+        height: auto !important;
+        max-height: none !important;
         min-height: 100dvh !important;
         background: #f1f5f9 !important;
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
     }
 
     .main-content {
         margin-left: 0 !important;
         width: 100% !important;
-        min-height: 100vh !important;
+        height: auto !important;
+        max-height: none !important;
         min-height: 100dvh !important;
-        padding: 0 !important;
+        padding: calc(56px + env(safe-area-inset-top, 0px)) 0 0 !important;
         background: #f1f5f9 !important;
+        display: block !important;
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
     }
 
-    /* 4. Native Top App Bar (Azul-Marinho oficial integrando com a StatusBar) */
+    /* 5. Native Top App Bar (FIXA no topo — nunca conflita com rolagem) */
     .sv-app-topbar {
         display: flex !important;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        position: sticky;
+        position: fixed;
         top: 0;
+        left: 0;
+        right: 0;
         z-index: 1200;
-        min-height: 58px;
-        padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 10px;
+        min-height: 56px;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 8px;
         background: linear-gradient(135deg, #0b2341 0%, #12315a 100%);
         color: #ffffff;
         box-shadow: 0 4px 16px rgba(11, 35, 65, 0.22);
@@ -234,9 +538,9 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-topbar-back-btn {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
         border: 1px solid rgba(255, 255, 255, 0.18);
         background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
@@ -248,8 +552,8 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-topbar-brand-badge {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
         border-radius: 10px;
         background: #ffffff;
         padding: 3px;
@@ -273,7 +577,7 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-topbar-title {
-        font-size: 16px;
+        font-size: 15.5px;
         font-weight: 800;
         color: #ffffff;
         line-height: 1.2;
@@ -287,7 +591,7 @@ html.capacitor-android .cookie-banner {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
         color: #cbd5e1;
         white-space: nowrap;
@@ -304,12 +608,8 @@ html.capacitor-android .cookie-banner {
         display: inline-block;
         flex-shrink: 0;
     }
-    .sv-status-dot.syncing {
-        background: #facc15;
-    }
-    .sv-status-dot.offline {
-        background: #ef4444;
-    }
+    .sv-status-dot.syncing { background: #facc15; }
+    .sv-status-dot.offline { background: #ef4444; }
 
     .sv-topbar-actions {
         display: flex;
@@ -320,9 +620,9 @@ html.capacitor-android .cookie-banner {
 
     .sv-topbar-icon-btn {
         position: relative;
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
         border: 1px solid rgba(255, 255, 255, 0.14);
         background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
@@ -342,13 +642,13 @@ html.capacitor-android .cookie-banner {
         position: absolute;
         top: -3px;
         right: -3px;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 5px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
         border-radius: 999px;
         background: #ef4444;
         color: #ffffff;
-        font-size: 10px;
+        font-size: 10px !important;
         font-weight: 800;
         display: none;
         align-items: center;
@@ -357,13 +657,13 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-topbar-avatar-btn {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
         border: 2px solid #c9a25e;
         background: #1e3a8a;
         color: #ffffff;
-        font-size: 12px;
+        font-size: 11.5px !important;
         font-weight: 800;
         display: inline-flex;
         align-items: center;
@@ -372,94 +672,571 @@ html.capacitor-android .cookie-banner {
         padding: 0;
     }
 
-    /* 5. Gaveta de Busca Retrátil (reaproveita o .top-header/.search-bar originais) */
-    .top-header {
-        display: none !important;
-    }
-
-    .top-header.sv-search-open {
-        display: flex !important;
-        position: sticky !important;
-        top: 58px !important;
-        z-index: 1150 !important;
-        padding: 10px 12px !important;
-        background: #ffffff !important;
-        border-bottom: 1px solid #e2e8f0 !important;
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
-        gap: 8px !important;
-        align-items: center !important;
-    }
-
-    .top-header.sv-search-open .header-actions {
-        display: none !important;
-    }
-
-    .top-header.sv-search-open .search-bar {
-        max-width: none !important;
-        flex: 1 1 auto !important;
-        margin: 0 !important;
-        background: #f1f5f9 !important;
-        border: 1.5px solid #cbd5e1 !important;
-        border-radius: 12px !important;
-        padding: 8px 12px !important;
-    }
-
-    .top-header.sv-search-open .sv-search-close-btn {
-        display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        color: #334155;
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-
-    /* 6. Área de conteúdo com espaço confortável para a Barra Inferior */
+    /* 6. Área de Views (corrigido: .views-container real com respiro p/ Bottom Nav) */
     #global-atraso-alerta-bar {
-        margin: 12px 12px 0 !important;
+        margin: 10px 14px 0 !important;
         padding: 12px 14px !important;
         border-radius: 14px !important;
     }
 
-    .content-views {
-        padding: 14px 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    .views-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 14px 14px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+        height: auto !important;
     }
 
-    /* Polimento visual das Views existentes no celular (cards limpos, sem aperto) */
-    .content-views .view-header,
-    .content-views .section-header {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 10px !important;
+    .views-container > .view {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* ==========================================================================
+       7. TELA INICIAL NATIVA (HERO + BUSCA + GRADE DE BOTÕES COMPACTOS)
+       ========================================================================== */
+    .sv-app-home-root {
+        display: block !important;
+        margin-bottom: 16px;
+    }
+
+    .sv-home-hero {
+        background: linear-gradient(145deg, #0b2341 0%, #153a6b 65%, #1d4ed8 100%);
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 16px;
+        box-shadow: 0 10px 26px rgba(11, 35, 65, 0.22);
+        margin-bottom: 16px;
+    }
+
+    .sv-home-hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .sv-home-greeting {
+        font-size: 12px;
+        font-weight: 600;
+        color: #bae6fd;
+        line-height: 1.2;
+    }
+
+    .sv-home-username {
+        font-size: 20px !important;
+        font-weight: 800;
+        color: #ffffff !important;
+        margin: 2px 0 0 !important;
+        line-height: 1.2;
+    }
+
+    .sv-home-scan-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(56, 189, 248, 0.5);
+        background: rgba(56, 189, 248, 0.18);
+        color: #ffffff;
+        font-size: 12.5px !important;
+        font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sv-home-scan-pill .material-icons-outlined {
+        font-size: 18px;
+        color: #7dd3fc;
+    }
+
+    .sv-home-scan-pill:active {
+        transform: scale(0.95);
+    }
+
+    .sv-home-search-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 13px;
+        border-radius: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.96);
+        color: #64748b;
+        font-size: 13px !important;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        margin-bottom: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .sv-home-search-trigger .material-icons-outlined {
+        font-size: 19px;
+        color: #0b2341;
+        flex-shrink: 0;
+    }
+
+    .sv-home-search-trigger span:last-child {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sv-home-search-trigger:active {
+        transform: scale(0.99);
+    }
+
+    .sv-home-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .sv-kpi-pill {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 13px;
+        padding: 9px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        cursor: pointer;
+        gap: 1px;
+    }
+
+    .sv-kpi-pill strong {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.1;
+        color: #ffffff;
+    }
+
+    .sv-kpi-pill span {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #cbd5e1;
+    }
+
+    .sv-kpi-pill.alert {
+        background: rgba(239, 68, 68, 0.25);
+        border-color: rgba(252, 165, 165, 0.5);
+    }
+
+    .sv-kpi-pill:active {
+        transform: scale(0.96);
+    }
+
+    /* Grade de Botões de Ação Rápida (3x2 estilo App Nativo — sem barras gigantes) */
+    .sv-home-section {
+        margin-bottom: 4px;
+    }
+
+    .sv-home-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 2px 10px;
+    }
+
+    .sv-home-section-head h3 {
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        letter-spacing: -0.01em;
+    }
+
+    .sv-section-link {
+        border: none;
+        background: transparent;
+        color: #1d4ed8;
+        font-size: 12px !important;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 4px 2px;
+    }
+
+    .sv-action-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    @media (max-width: 340px) {
+        .sv-action-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .sv-action-tile {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 12px 6px 11px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        transition: transform 0.14s ease, border-color 0.14s ease;
+        min-height: 92px;
+    }
+
+    .sv-action-tile.featured {
+        border-color: rgba(11, 35, 65, 0.26);
+        background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    }
+
+    .sv-action-tile:active {
+        transform: scale(0.95);
+        border-color: #0b2341;
+    }
+
+    .sv-action-tile-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sv-action-tile-icon .material-icons-outlined {
+        font-size: 22px;
+    }
+
+    .sv-action-tile-label {
+        font-size: 11.5px !important;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    /* ==========================================================================
+       8. CONSULTA RÁPIDA DE ESTOQUE & PROGRAMAÇÃO COMPACTAS NO INÍCIO DO PROFESSOR
+       ========================================================================== */
+    #view-dashboard-prof .prof-stock-widget {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 18px !important;
+        padding: 14px !important;
         margin-bottom: 14px !important;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04) !important;
     }
 
-    .content-views .view-header h1,
-    .content-views .view-header h2,
-    .content-views .section-header h2 {
-        font-size: 19px !important;
+    #view-dashboard-prof .prof-stock-widget > div:first-child {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        margin-bottom: 10px !important;
+    }
+
+    #view-dashboard-prof .prof-stock-widget > div:first-child h3 {
+        font-size: 14px !important;
+    }
+
+    #view-dashboard-prof .prof-stock-widget > div:first-child p {
+        display: none !important;
+    }
+
+    #view-dashboard-prof .prof-stock-widget > div:first-child > div:last-child {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    #prof-stock-search-input {
+        width: 100% !important;
+        padding: 10px 12px 10px 36px !important;
+        border-radius: 12px !important;
+        background: #f8fafc !important;
+        border: 1.5px solid #e2e8f0 !important;
+        font-size: 14px !important;
+    }
+
+    .prof-stock-rooms-nav {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding: 2px 0 8px !important;
+        margin-bottom: 10px !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .prof-stock-rooms-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .prof-stock-rooms-nav button,
+    .prof-stock-rooms-nav .prof-stock-room-tab {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        padding: 7px 12px !important;
+        border-radius: 999px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+    }
+
+    .prof-stock-items-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .prof-stock-mini-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #f8fafc !important;
+        gap: 6px !important;
+    }
+
+    .prof-stock-mini-card.sv-mobile-hidden-card {
+        display: none !important;
+    }
+
+    .prof-stock-mini-card button {
+        font-size: 12px !important;
+        padding: 8px 10px !important;
+        border-radius: 10px !important;
+    }
+
+    .sv-stock-more-btn {
+        width: 100%;
+        margin-top: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0b2341;
+        font-size: 12.5px !important;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sv-stock-more-btn:active {
+        background: #e2e8f0;
+    }
+
+    .sv-prof-aulas-card {
+        padding: 14px !important;
+        border-radius: 18px !important;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .sv-prof-aulas-card h3 {
+        font-size: 14px !important;
+    }
+
+    .sv-prof-aulas-card p {
+        display: none !important;
+    }
+
+    /* ==========================================================================
+       9. DESPOLUIÇÃO DE TODAS AS VIEWS SECUNDÁRIAS NO CELULAR
+       ========================================================================== */
+    /* Ocultar títulos H2 duplicados (já estão na Top App Bar) e subtítulos longos */
+    #view-salas > .view-header > div:first-child,
+    #view-sala-detalhe > .view-header > div:first-child,
+    #view-planos > .view-header > div:first-child,
+    #view-diario-classe > .view-header > div:first-child,
+    #view-processos > .view-header > div:first-child,
+    #view-monitoramento > .view-header > div:first-child,
+    #view-notificacoes > .view-header > div:first-child,
+    #view-aquisicao > .view-header > div:first-child,
+    #view-relatorio-semanal > .view-header > div:first-child,
+    #view-cadastro-prof > .view-header > div:first-child,
+    #view-cadastro-alunos > .view-header > div:first-child,
+    #view-acompanhamento > .view-header > div:first-child,
+    #view-perfil > .view-header {
+        display: none !important;
+    }
+
+    /* Transformar barras de botões gigantes em trilho horizontal de chips compactos */
+    #view-salas > .view-header,
+    #view-sala-detalhe > .view-header,
+    #view-planos > .view-header,
+    #view-processos > .view-header,
+    #view-aquisicao > .view-header,
+    #view-relatorio-semanal > .view-header,
+    #view-cadastro-alunos > .view-header,
+    #view-cadastro-prof > .view-header,
+    #view-monitoramento > .view-header {
+        margin-bottom: 12px !important;
+        gap: 8px !important;
+    }
+
+    #view-salas > .view-header > div:last-child,
+    #view-sala-detalhe > .view-header > div:last-child,
+    #view-planos > .view-header > div:last-child,
+    #view-aquisicao > .view-header > div:last-child,
+    #view-relatorio-semanal > .view-header > div:last-child,
+    #view-cadastro-alunos > .view-header > div:last-child {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 8px !important;
+        padding: 2px 2px 6px !important;
+        width: 100% !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    #view-salas > .view-header > div:last-child::-webkit-scrollbar,
+    #view-sala-detalhe > .view-header > div:last-child::-webkit-scrollbar,
+    #view-planos > .view-header > div:last-child::-webkit-scrollbar,
+    #view-aquisicao > .view-header > div:last-child::-webkit-scrollbar,
+    #view-relatorio-semanal > .view-header > div:last-child::-webkit-scrollbar,
+    #view-cadastro-alunos > .view-header > div:last-child::-webkit-scrollbar {
+        display: none;
+    }
+
+    #view-salas > .view-header button,
+    #view-sala-detalhe > .view-header button,
+    #view-planos > .view-header button,
+    #view-aquisicao > .view-header button,
+    #view-relatorio-semanal > .view-header button,
+    #view-cadastro-alunos > .view-header button {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        padding: 9px 13px !important;
+        border-radius: 12px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+    }
+
+    /* Botão "Voltar" dentro de Detalhe da Sala é redundante (já tem seta na Top Bar) */
+    #view-sala-detalhe > .view-header button:first-child {
+        display: none !important;
+    }
+
+    /* Compactar banner da Planta dos Laboratórios em Salas */
+    #view-salas .lab-layout-showcase-card {
+        margin-bottom: 14px !important;
+        border-radius: 16px !important;
+    }
+
+    #view-salas .lab-layout-showcase-card > div {
+        height: 152px !important;
+    }
+
+    #view-salas .lab-layout-showcase-card > div > div {
+        padding: 14px 16px !important;
+        justify-content: flex-end !important;
+    }
+
+    #view-salas .lab-layout-showcase-card h3 {
+        font-size: 14.5px !important;
         line-height: 1.25 !important;
     }
 
-    .content-views .stats-grid,
-    .content-views .kpi-grid,
-    .content-views .dashboard-stats {
+    #view-salas .lab-layout-showcase-card p {
+        display: none !important;
+    }
+
+    #view-salas .lab-layout-showcase-card button {
+        padding: 6px 12px !important;
+        font-size: 11.5px !important;
+    }
+
+    /* Diário de Classe: abas segmentadas limpas em 2 colunas */
+    #view-diario-classe > .view-header > div:last-child {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+    }
+
+    #view-diario-classe > .view-header > div:last-child button {
+        justify-content: center !important;
+        padding: 9px 8px !important;
+        font-size: 12px !important;
+    }
+
+    /* Setor de Compras: evitar estouro do grid 2fr 110px 160px */
+    #view-aquisicao .content-section > div[style*="grid-template-columns: 2fr"] {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    /* Planos e Produtos: nunca estourar largura */
+    #plans-grid,
+    .plans-grid,
+    .products-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* Coordenação: painel de atrasos compacto e sem estouro lateral */
+    #view-dashboard-coord .atraso-alert-section {
+        border-radius: 18px !important;
+        padding: 14px !important;
+        overflow: hidden !important;
+    }
+
+    #view-dashboard-coord .atrasos-grid,
+    #coord-atrasos-grid {
+        grid-template-columns: 1fr !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    #view-dashboard-coord .atrasos-grid > *,
+    #coord-atrasos-grid > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 20px 14px !important;
+        word-break: break-word !important;
+    }
+
+    #view-dashboard-coord .coord-atrasos-tabs-bar > div:first-child {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        width: 100% !important;
+        gap: 6px !important;
+    }
+
+    #view-dashboard-coord .avisos-tab-btn {
+        justify-content: center !important;
+        padding: 9px 8px !important;
+        font-size: 11.5px !important;
+        flex-wrap: wrap !important;
+    }
+
+    /* Estatísticas e Tabelas gerais */
+    .views-container .stats-grid,
+    .views-container .kpi-grid,
+    .views-container .dashboard-stats {
+        display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
     }
 
-    .content-views .stat-card,
-    .content-views .kpi-card {
-        padding: 13px !important;
-        border-radius: 14px !important;
-    }
-
-    .content-views .table-container,
-    .content-views .table-responsive {
+    .views-container .table-container,
+    .views-container .table-responsive {
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
         border-radius: 14px !important;
@@ -467,12 +1244,342 @@ html.capacitor-android .cookie-banner {
         background: #ffffff;
     }
 
-    .content-views .card,
-    .content-views .panel-card {
-        border-radius: 16px !important;
+    /* ==========================================================================
+       10. BUSCA INSTANTÂNEA NATIVA (#sv-search-sheet)
+       ========================================================================== */
+    .sv-search-sheet {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2600;
+        background: #f1f5f9;
+        flex-direction: column;
+        overscroll-behavior: contain;
     }
 
-    /* 7. Barra de Navegação Inferior (Bottom Navigation Bar Material 3) */
+    .sv-search-sheet.open {
+        display: flex !important;
+    }
+
+    .sv-search-sheet-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+        background: #0b2341;
+        box-shadow: 0 4px 16px rgba(11, 35, 65, 0.22);
+        flex-shrink: 0;
+    }
+
+    .sv-search-back-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sv-search-input-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border-radius: 13px;
+        padding: 0 10px;
+        height: 42px;
+    }
+
+    .sv-search-input-wrap .material-icons-outlined {
+        font-size: 20px;
+        color: #64748b;
+        flex-shrink: 0;
+    }
+
+    .sv-search-input-wrap input {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        font-size: 15px !important;
+        font-weight: 600;
+        color: #0f172a;
+        height: 100%;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .sv-search-input-wrap input::-webkit-search-cancel-button,
+    .sv-search-input-wrap input::-webkit-search-decoration {
+        -webkit-appearance: none;
+        appearance: none;
+        display: none;
+    }
+
+    .sv-search-clear-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: none;
+        background: #e2e8f0;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sv-search-clear-btn .material-icons-outlined {
+        font-size: 16px;
+        color: #334155;
+    }
+
+    .sv-search-chips {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding: 10px 12px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        flex-shrink: 0;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .sv-search-chips::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sv-search-chip {
+        flex-shrink: 0;
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px !important;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .sv-search-chip.active {
+        background: #0b2341;
+        border-color: #0b2341;
+        color: #ffffff;
+    }
+
+    .sv-search-results {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        padding: 12px 12px calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .sv-search-section {
+        margin-bottom: 16px;
+    }
+
+    .sv-search-section-title {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        margin: 0 0 8px 4px;
+    }
+
+    .sv-search-sug-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .sv-search-sug-pill {
+        padding: 8px 13px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0b2341;
+        font-size: 12.5px !important;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .sv-search-card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sv-sr-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .sv-sr-main {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sv-sr-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sv-sr-icon .material-icons-outlined {
+        font-size: 20px;
+    }
+
+    .sv-sr-body {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .sv-sr-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.25;
+        word-break: break-word;
+    }
+
+    .sv-sr-sub {
+        font-size: 11.5px;
+        color: #64748b;
+        margin-top: 2px;
+        line-height: 1.3;
+    }
+
+    .sv-sr-code {
+        font-size: 10.5px;
+        font-family: monospace;
+        color: #0284c7;
+        font-weight: 700;
+        margin-top: 2px;
+    }
+
+    .sv-sr-qty {
+        flex-shrink: 0;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+    }
+    .sv-sr-qty.ok { background: #dcfce7; color: #166534; }
+    .sv-sr-qty.low { background: #fef3c7; color: #92400e; }
+    .sv-sr-qty.zero { background: #fee2e2; color: #b91c1c; }
+
+    .sv-sr-tag {
+        flex-shrink: 0;
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 10.5px;
+        font-weight: 700;
+    }
+
+    .sv-sr-chevron {
+        color: #94a3b8;
+        font-size: 20px !important;
+        flex-shrink: 0;
+    }
+
+    .sv-sr-foot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 0 12px 11px;
+    }
+
+    .sv-sr-mini-btn {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0b2341;
+        border-radius: 10px;
+        padding: 7px 10px;
+        font-size: 11.5px !important;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    .sv-sr-mini-btn.primary {
+        background: #0b2341;
+        border-color: #0b2341;
+        color: #ffffff;
+    }
+
+    .sv-sr-mini-btn .material-icons-outlined {
+        font-size: 15px;
+    }
+
+    .sv-search-empty {
+        text-align: center;
+        padding: 42px 20px;
+        color: #64748b;
+    }
+
+    .sv-search-empty .material-icons-outlined {
+        font-size: 44px;
+        color: #94a3b8;
+        margin-bottom: 8px;
+    }
+
+    .sv-search-empty strong {
+        display: block;
+        font-size: 15px;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .sv-search-empty p {
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .sv-search-inline-empty {
+        padding: 16px;
+        text-align: center;
+        color: #64748b;
+        font-size: 12.5px;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* ==========================================================================
+       11. BARRA DE NAVEGAÇÃO INFERIOR (BOTTOM NAVIGATION MATERIAL 3)
+       ========================================================================== */
     .sv-app-bottom-nav {
         display: flex !important;
         align-items: stretch;
@@ -522,7 +1629,7 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-bottom-label {
-        font-size: 10.5px;
+        font-size: 10.5px !important;
         font-weight: 700;
         line-height: 1.1;
         white-space: nowrap;
@@ -549,7 +1656,9 @@ html.capacitor-android .cookie-banner {
         transform: scale(0.92);
     }
 
-    /* 8. Hub "Mais" Sistematizado por Categorias (#view-app-hub) */
+    /* ==========================================================================
+       12. HUB "MAIS" SISTEMATIZADO POR CATEGORIAS (#view-app-hub)
+       ========================================================================== */
     #view-app-hub {
         max-width: 680px;
         margin: 0 auto;
@@ -569,13 +1678,13 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-hub-profile-avatar {
-        width: 52px;
-        height: 52px;
-        border-radius: 16px;
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
         background: rgba(255, 255, 255, 0.16);
         border: 2px solid #c9a25e;
         color: #ffffff;
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 800;
         display: flex;
         align-items: center;
@@ -589,7 +1698,7 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-hub-profile-name {
-        font-size: 16px;
+        font-size: 15.5px;
         font-weight: 800;
         color: #ffffff;
         white-space: nowrap;
@@ -616,7 +1725,7 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-hub-id-text {
-        font-size: 11.5px;
+        font-size: 11px;
         color: #cbd5e1;
         font-weight: 600;
     }
@@ -625,14 +1734,14 @@ html.capacitor-android .cookie-banner {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
     }
 
     .sv-hub-quick-card {
         background: #ffffff;
-        border: 1.5px solid #e2e8f0;
+        border: 1px solid #e2e8f0;
         border-radius: 15px;
-        padding: 13px 12px;
+        padding: 12px;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -647,7 +1756,7 @@ html.capacitor-android .cookie-banner {
     }
 
     .sv-hub-section {
-        margin-bottom: 16px;
+        margin-bottom: 15px;
     }
 
     .sv-hub-section-title {
@@ -672,7 +1781,7 @@ html.capacitor-android .cookie-banner {
         border: none;
         border-bottom: 1px solid #f1f5f9;
         background: #ffffff;
-        padding: 13px 14px;
+        padding: 12px 14px;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -681,35 +1790,24 @@ html.capacitor-android .cookie-banner {
         transition: background-color 0.15s ease;
     }
 
-    .sv-hub-item:last-child {
-        border-bottom: none;
-    }
-
-    .sv-hub-item:active {
-        background: #f8fafc;
-    }
+    .sv-hub-item:last-child { border-bottom: none; }
+    .sv-hub-item:active { background: #f8fafc; }
 
     .sv-hub-item-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
 
-    .sv-hub-item-icon .material-icons-outlined {
-        font-size: 21px;
-    }
-
-    .sv-hub-item-text {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
+    .sv-hub-item-icon .material-icons-outlined { font-size: 20px; }
+    .sv-hub-item-text { flex: 1 1 auto; min-width: 0; }
 
     .sv-hub-item-title {
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 700;
         color: #0f172a;
         line-height: 1.25;
@@ -728,16 +1826,14 @@ html.capacitor-android .cookie-banner {
         flex-shrink: 0;
     }
 
-    .sv-hub-item.danger .sv-hub-item-title {
-        color: #dc2626;
-    }
+    .sv-hub-item.danger .sv-hub-item-title { color: #dc2626; }
 
     .sv-hub-version-footer {
         text-align: center;
         font-size: 11.5px;
         font-weight: 600;
         color: #94a3b8;
-        padding: 8px 0 6px;
+        padding: 6px 0 6px;
     }
 
     /* Ajustar notificação de download do app (no mobile web) para não colidir com a Bottom Nav */
@@ -745,28 +1841,216 @@ html.capacitor-android .cookie-banner {
     body.sv-logged-in #app-download-notif.show {
         bottom: 78px !important;
     }
+
+    /* Central de Ferramentas — Bottom Sheet Nativo */
+    .sv-tools-sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 2500;
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .sv-tools-sheet.open {
+        display: flex !important;
+    }
+
+    .sv-tools-sheet-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(11, 35, 65, 0.52);
+        backdrop-filter: blur(3px);
+    }
+
+    .sv-tools-sheet-panel {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 520px;
+        max-height: 82dvh;
+        background: #f8fafc;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+        padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -12px 36px rgba(11, 35, 65, 0.25);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: svSheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes svSheetUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
+
+    .sv-tools-sheet-handle {
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        margin: 0 auto 10px;
+        flex-shrink: 0;
+    }
+
+    .sv-tools-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0;
+        flex-shrink: 0;
+    }
+
+    .sv-tools-sheet-head h3 {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 800;
+        color: #0b2341;
+    }
+
+    .sv-tools-sheet-head p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .sv-tools-sheet-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background: #e2e8f0;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sv-tools-sheet-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .sv-tools-sheet-group-title {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        margin: 0 0 6px 4px;
+    }
+
+    .sv-tools-sheet-list {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .sv-tools-sheet-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: none;
+        border-bottom: 1px solid #f1f5f9;
+        background: #ffffff;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sv-tools-sheet-item:last-child {
+        border-bottom: none;
+    }
+
+    .sv-tools-sheet-item:active {
+        background: #f1f5f9;
+    }
+
+    .sv-tools-sheet-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sv-tools-sheet-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .sv-tools-sheet-text strong {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .sv-tools-sheet-text small {
+        font-size: 11.5px;
+        color: #64748b;
+        margin-top: 1px;
+    }
+
+    .sv-tools-sheet-chevron {
+        color: #94a3b8;
+        font-size: 20px !important;
+    }
 }
 
 /* Garantir App Shell no APK Android mesmo em tablets (> 900px) */
+html.capacitor-android body.sv-native-login-active #login-screen,
+html.capacitor-android body.sv-native-login-active #login-screen.active {
+    display: none !important;
+}
+
+html.capacitor-android .sv-native-login-screen.active {
+    display: flex !important;
+}
+
+html.capacitor-android .sv-tools-sheet.open {
+    display: flex !important;
+}
 html.capacitor-android .sidebar,
 html.capacitor-android #app-sidebar,
 html.capacitor-android #sidebar-mobile-backdrop,
 html.capacitor-android #btn-mobile-menu,
 html.capacitor-android #aluno-mobile-tabs-top,
 html.capacitor-android #aluno-mobile-bottom-nav,
-html.capacitor-android .app-official-footer {
+html.capacitor-android .app-official-footer,
+html.capacitor-android .top-header,
+html.capacitor-android .sv-desktop-only-block {
     display: none !important;
 }
 
 html.capacitor-android .main-content {
     margin-left: 0 !important;
     width: 100% !important;
+    padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
 }
 
-html.capacitor-android .sv-app-topbar {
+html.capacitor-android .sv-app-topbar,
+html.capacitor-android .sv-app-bottom-nav {
     display: flex !important;
 }
 
-html.capacitor-android .sv-app-bottom-nav {
+html.capacitor-android .sv-app-home-root {
+    display: block !important;
+}
+
+html.capacitor-android .sv-search-sheet.open {
     display: flex !important;
 }

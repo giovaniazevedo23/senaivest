@@ -24353,7 +24353,8 @@ window.verificarExibicaoAutomaticaNovidades = function() {
             jaMostrouSessao = sessionStorage.getItem('sv_novidades_sessao_2026_2') === '1';
         } catch (e) {}
 
-        if (!jaMostrouSessao && typeof currentUser !== 'undefined' && currentUser && currentUser.role) {
+        const isMobileOrApp = document.documentElement.classList.contains('capacitor-android') || window.innerWidth <= 900;
+        if (!isMobileOrApp && !jaMostrouSessao && typeof currentUser !== 'undefined' && currentUser && currentUser.role) {
             try {
                 sessionStorage.setItem('sv_novidades_sessao_2026_2', '1');
             } catch (e) {}

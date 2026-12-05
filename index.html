@@ -78,8 +78,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     
-    <link rel="stylesheet" href="style.css?v=6.3">
-    <link rel="stylesheet" href="app-shell.css?v=6.3">
+    <link rel="stylesheet" href="style.css?v=6.5">
+    <link rel="stylesheet" href="app-shell.css?v=6.5">
 </head>
 <body>
     <!-- Floating Toast Notifications -->
@@ -418,30 +418,52 @@
 
             <div class="views-container">
                 
-                                <!-- VIEW: PAINEL DO PROFESSOR -->
+                <!-- VIEW: PAINEL DO PROFESSOR -->
                 <div id="view-dashboard-prof" class="view">
-                    <div class="view-header">
+                    <!-- App-First Home (Mobile & APK) -->
+                    <div id="sv-prof-app-home" class="sv-app-home-root"></div>
+
+                    <div class="view-header sv-desktop-only-block">
                         <div>
                             <h2>Painel do Professor</h2>
                             <p style="color:var(--text-secondary); font-size:13.5px; margin-top:4px;">
                                 Acesso imediato ao estoque dos almoxarifados, agendamento de aulas e gestão laboratorial
                             </p>
                         </div>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="primary-btn" onclick="window.abrirModalLeitorCodigoBarras()" style="background:#0b2341; color:#ffffff; font-weight:800;">
-                                <span class="material-icons-outlined" style="font-size:18px; color:#38bdf8;">qr_code_scanner</span> Leitor Código de Barras (Saída / Avaria)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.abrirModalMaterialImpressoFoto()" style="border-color:#0284c7; color:#0369a1; background:#f0f9ff; font-weight:700;">
-                                <span class="material-icons-outlined" style="font-size:18px; color:#0284c7;">document_scanner</span> Material Impresso (Foto)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.abrirModalKitsAula()" style="border-color:#059669; color:#047857; background:#ecfdf5; font-weight:700;">
-                                <span class="material-icons-outlined" style="font-size:18px;">inventory</span> Kits de Aula
-                            </button>
-                            <button class="primary-btn" onclick="openPlanoModal()">
-                                <span class="material-icons-outlined">post_add</span> + Novo Plano de Aula
-                            </button>
-                            <button class="secondary-btn" onclick="nav('view-boletins-novo')">
-                                <span class="material-icons-outlined">report_problem</span> Novo Boletim
+                        <div class="sv-header-actions-clean">
+                            <div class="sv-tools-dropdown">
+                                <button type="button" class="secondary-btn sv-tools-trigger" onclick="window.svToggleToolsMenu(this, event)">
+                                    <span class="material-icons-outlined" style="font-size:18px;">tune</span>
+                                    <span>Ferramentas</span>
+                                    <span class="material-icons-outlined sv-chevron" style="font-size:18px;">expand_more</span>
+                                </button>
+                                <div class="sv-tools-menu">
+                                    <div class="sv-tools-menu-group">Leitura &amp; Captura</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalLeitorCodigoBarras()">
+                                        <span class="sv-tools-item-icon" style="background:#e0f2fe; color:#0369a1;"><span class="material-icons-outlined">qr_code_scanner</span></span>
+                                        <span class="sv-tools-item-body"><strong>Leitor Código de Barras</strong><small>Dar saída ou registrar avaria</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalMaterialImpressoFoto()">
+                                        <span class="sv-tools-item-icon" style="background:#f0f9ff; color:#0284c7;"><span class="material-icons-outlined">document_scanner</span></span>
+                                        <span class="sv-tools-item-body"><strong>Material Impresso (Foto)</strong><small>Enviar ficha preenchida por câmera</small></span>
+                                    </button>
+                                    <div class="sv-tools-menu-group">Aulas &amp; Ocorrências</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalKitsAula()">
+                                        <span class="sv-tools-item-icon" style="background:#ecfdf5; color:#047857;"><span class="material-icons-outlined">inventory</span></span>
+                                        <span class="sv-tools-item-body"><strong>Kits de Aula</strong><small>Separar insumos em conjunto</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.imprimirFichaAulaEmBranco()">
+                                        <span class="sv-tools-item-icon" style="background:#f1f5f9; color:#334155;"><span class="material-icons-outlined">print</span></span>
+                                        <span class="sv-tools-item-body"><strong>Imprimir Ficha de Aula</strong><small>Modelo físico em branco</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); nav('view-boletins-novo')">
+                                        <span class="sv-tools-item-icon" style="background:#fef2f2; color:#dc2626;"><span class="material-icons-outlined">report_problem</span></span>
+                                        <span class="sv-tools-item-body"><strong>Novo Boletim</strong><small>Registrar avaria ou reposição</small></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="primary-btn" onclick="openPlanoModal()" style="background:#0b2341; color:#ffffff; font-weight:800;">
+                                <span class="material-icons-outlined" style="font-size:18px;">post_add</span> Novo Plano de Aula
                             </button>
                         </div>
                     </div>
@@ -479,7 +501,8 @@
                     <!-- 1.B PAINEL SENAIVEST DE RETORNO DE FERRAMENTAS DAS MÁQUINAS (QR CODE) -->
                     <div id="prof-painel-ferramentas-qr-resumo" style="margin-bottom:22px;"></div>
 
-                    <!-- 2. HUB DE AÇÕES RÁPIDAS DO DOCENTE -->
+                    <!-- 2. HUB DE AÇÕES RÁPIDAS DO DOCENTE (Desktop Web) -->
+                    <div class="sv-desktop-only-block">
                     <div style="margin-bottom:14px;">
                         <h3 style="font-size:16px; color:#0b2341; margin:0 0 14px 0; display:flex; align-items:center; gap:8px;">
                             <span class="material-icons-outlined" style="color:var(--primary-color);">apps</span>
@@ -552,9 +575,10 @@
                             <p class="prof-quick-desc">Consulte retalhos e resíduos sustentáveis para aulas práticas.</p>
                         </div>
                     </div>
+                    </div>
 
                     <!-- 3. MINHAS AULAS DE HOJE & DEVOLUÇÃO DE MATERIAIS -->
-                    <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:14px; padding:20px 24px; box-shadow:var(--shadow-sm);">
+                    <div class="sv-prof-aulas-card" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:14px; padding:20px 24px; box-shadow:var(--shadow-sm);">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
                             <div>
                                 <h3 style="margin:0; font-size:16px; color:#0b2341; display:flex; align-items:center; gap:8px;">
@@ -580,21 +604,36 @@
                             <h2>Salas Virtuais (Almoxarifados)</h2>
                             <p style="color:var(--text-secondary); font-size:13px; margin-top:4px;">Laboratórios práticos de vestuário, almoxarifados descentralizados e histórico de movimentações</p>
                         </div>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="primary-btn" onclick="window.abrirModalLeitorCodigoBarras()" style="display:inline-flex; align-items:center; gap:6px; background:#0b2341; border-color:#0b2341; color:#ffffff; font-weight:800;">
-                                <span class="material-icons-outlined" style="font-size:18px;">qr_code_scanner</span> Ler Código de Barras (Dar Baixa / Avaria)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.imprimirEtiquetasCodigoBarrasMateriais()" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1.5px solid #cbd5e1; color:#0b2341; font-weight:700;">
-                                <span class="material-icons-outlined" style="font-size:18px;">qr_code</span> Etiquetas Código de Barras
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.imprimirFichaAulaEmBranco()" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1.5px solid #cbd5e1; color:#0b2341; font-weight:700;">
-                                <span class="material-icons-outlined" style="font-size:18px;">print</span> Imprimir Ficha de Aula
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.abrirModalMaterialImpressoFoto()" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1.5px solid #cbd5e1; color:#0b2341; font-weight:700;">
-                                <span class="material-icons-outlined" style="font-size:18px;">photo_camera</span> Enviar Material Impresso (Foto)
-                            </button>
+                        <div class="sv-header-actions-clean">
+                            <div class="sv-tools-dropdown">
+                                <button type="button" class="secondary-btn sv-tools-trigger" onclick="window.svToggleToolsMenu(this, event)">
+                                    <span class="material-icons-outlined" style="font-size:18px;">tune</span>
+                                    <span>Ferramentas</span>
+                                    <span class="material-icons-outlined sv-chevron" style="font-size:18px;">expand_more</span>
+                                </button>
+                                <div class="sv-tools-menu">
+                                    <div class="sv-tools-menu-group">Leitura &amp; Captura</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalLeitorCodigoBarras()">
+                                        <span class="sv-tools-item-icon" style="background:#e0f2fe; color:#0369a1;"><span class="material-icons-outlined">qr_code_scanner</span></span>
+                                        <span class="sv-tools-item-body"><strong>Ler Código de Barras</strong><small>Dar baixa ou registrar avaria</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalMaterialImpressoFoto()">
+                                        <span class="sv-tools-item-icon" style="background:#f0f9ff; color:#0284c7;"><span class="material-icons-outlined">photo_camera</span></span>
+                                        <span class="sv-tools-item-body"><strong>Material Impresso (Foto)</strong><small>Enviar ficha preenchida por câmera</small></span>
+                                    </button>
+                                    <div class="sv-tools-menu-group">Impressão &amp; Etiquetas</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.imprimirEtiquetasCodigoBarrasMateriais()">
+                                        <span class="sv-tools-item-icon" style="background:#f3e8ff; color:#7e22ce;"><span class="material-icons-outlined">qr_code</span></span>
+                                        <span class="sv-tools-item-body"><strong>Etiquetas de Barras</strong><small>Imprimir etiquetas dos materiais</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.imprimirFichaAulaEmBranco()">
+                                        <span class="sv-tools-item-icon" style="background:#f1f5f9; color:#334155;"><span class="material-icons-outlined">print</span></span>
+                                        <span class="sv-tools-item-body"><strong>Imprimir Ficha de Aula</strong><small>Modelo físico em branco</small></span>
+                                    </button>
+                                </div>
+                            </div>
                             <button type="button" class="primary-btn" onclick="openModal('nova-sala-modal')" style="display:inline-flex; align-items:center; gap:6px; background:#0b2341; border-color:#0b2341; color:#ffffff; font-weight:800;">
-                                <span class="material-icons-outlined">add_circle</span> + Cadastrar Sala
+                                <span class="material-icons-outlined" style="font-size:18px;">add_circle</span> Nova Sala
                             </button>
                         </div>
                     </div>
@@ -988,23 +1027,51 @@
 
                 <!-- VIEW: DASHBOARD COORDENAÇÃO -->
                 <div id="view-dashboard-coord" class="view">
-                    <div class="view-header">
-                        <h2>Visão Geral da Coordenação</h2>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="primary-btn" onclick="nav('view-relatorio-semanal')" style="background:#0b2341; color:#ffffff; font-weight:800; border:1px solid #0b2341;">
-                                <span class="material-icons-outlined" style="font-size:18px; color:#fde047;">assessment</span> Relatório Semanal &amp; PDF
+                    <!-- App-First Home Coordenação (Mobile & APK) -->
+                    <div id="sv-coord-app-home" class="sv-app-home-root"></div>
+
+                    <div class="view-header sv-desktop-only-block">
+                        <div>
+                            <h2>Visão Geral da Coordenação</h2>
+                            <p style="color:var(--text-secondary); font-size:13.5px; margin-top:4px;">
+                                Controle central de almoxarifados, alertas de reposição e relatórios gerenciais
+                            </p>
+                        </div>
+                        <div class="sv-header-actions-clean">
+                            <div class="sv-tools-dropdown">
+                                <button type="button" class="secondary-btn sv-tools-trigger" onclick="window.svToggleToolsMenu(this, event)">
+                                    <span class="material-icons-outlined" style="font-size:18px;">tune</span>
+                                    <span>Ferramentas</span>
+                                    <span class="material-icons-outlined sv-chevron" style="font-size:18px;">expand_more</span>
+                                </button>
+                                <div class="sv-tools-menu">
+                                    <div class="sv-tools-menu-group">Leitura &amp; Captura</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalLeitorCodigoBarras()">
+                                        <span class="sv-tools-item-icon" style="background:#e0f2fe; color:#0369a1;"><span class="material-icons-outlined">qr_code_scanner</span></span>
+                                        <span class="sv-tools-item-body"><strong>Leitor Código de Barras</strong><small>Dar saída ou registrar avaria</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalMaterialImpressoFoto()">
+                                        <span class="sv-tools-item-icon" style="background:#f0f9ff; color:#0284c7;"><span class="material-icons-outlined">document_scanner</span></span>
+                                        <span class="sv-tools-item-body"><strong>Material Impresso (Foto)</strong><small>Capturar ficha preenchida</small></span>
+                                    </button>
+                                    <div class="sv-tools-menu-group">Relatórios &amp; Cadastros</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); nav('view-relatorio-semanal')">
+                                        <span class="sv-tools-item-icon" style="background:#fef3c7; color:#b45309;"><span class="material-icons-outlined">assessment</span></span>
+                                        <span class="sv-tools-item-body"><strong>Relatório Semanal &amp; PDF</strong><small>Indicadores e exportação</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.imprimirEtiquetasCodigoBarrasMateriais()">
+                                        <span class="sv-tools-item-icon" style="background:#f3e8ff; color:#7e22ce;"><span class="material-icons-outlined">print</span></span>
+                                        <span class="sv-tools-item-body"><strong>Etiquetas de Barras</strong><small>Imprimir etiquetas de estoque</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); openModal('nova-sala-modal')">
+                                        <span class="sv-tools-item-icon" style="background:#e0e7ff; color:#3730a3;"><span class="material-icons-outlined">add_business</span></span>
+                                        <span class="sv-tools-item-body"><strong>Cadastrar Almoxarifado</strong><small>Criar nova sala ou estoque</small></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="primary-btn" onclick="openModal('novo-produto-modal')" style="background:#0b2341; color:#ffffff; font-weight:800;">
+                                <span class="material-icons-outlined" style="font-size:18px;">add_box</span> Cadastrar Produto
                             </button>
-                            <button type="button" class="primary-btn" onclick="window.abrirModalLeitorCodigoBarras()" style="background:#0b2341; color:#ffffff; font-weight:800;">
-                                <span class="material-icons-outlined" style="font-size:18px; color:#38bdf8;">qr_code_scanner</span> Leitor Código de Barras (Saída / Avaria)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.abrirModalMaterialImpressoFoto()" style="border-color:#0284c7; color:#0369a1; background:#f0f9ff; font-weight:700;">
-                                <span class="material-icons-outlined" style="font-size:18px; color:#0284c7;">document_scanner</span> Material Impresso (Foto)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.imprimirEtiquetasCodigoBarrasMateriais()">
-                                <span class="material-icons-outlined" style="font-size:18px;">print</span> Etiquetas de Barras
-                            </button>
-                            <button class="secondary-btn" onclick="openModal('nova-sala-modal')">Cadastrar Almoxarifado</button>
-                            <button class="primary-btn" onclick="openModal('novo-produto-modal')">Cadastrar Produto</button>
                         </div>
                     </div>
                     
@@ -1085,6 +1152,7 @@
                         </div>
                     </div>
 
+                        <div class="sv-desktop-only-block">
                         <h3 style="margin-bottom: 24px; color: var(--primary-color);">Acesso Rápido - Hub de Gestão</h3>
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
                             
@@ -1123,6 +1191,7 @@
                                 <div style="font-weight:600; color:var(--text-primary);">Acompanhamento</div>
                             </div>
 
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -1583,21 +1652,36 @@
                                 Planejamento pedagógico, agendamento de bancadas e reserva de insumos laboratoriais
                             </p>
                         </div>
-                        <div id="planos-prof-actions-bar" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                            <button type="button" class="primary-btn" onclick="window.abrirModalLeitorCodigoBarras()" style="display:inline-flex; align-items:center; gap:6px; padding:10px 16px; font-weight:800; border-radius:8px; background:#0b2341; color:#ffffff; border:1px solid #0b2341; cursor:pointer; box-shadow:0 4px 12px rgba(11,35,65,0.2);">
-                                <span class="material-icons-outlined" style="font-size:18px;">qr_code_scanner</span> Ler Código de Barras na Sala (Separar / Dar Baixa)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.abrirModalKitsAula()" style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; font-weight:700; border-radius:8px; border:1.5px solid #cbd5e1; color:#0b2341; background:#ffffff; cursor:pointer;">
-                                <span class="material-icons-outlined" style="font-size:18px;">inventory</span> Kits de Aula (Baixa Automática)
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.imprimirFichaAulaEmBranco()" style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; font-weight:700; border-radius:8px; border:1.5px solid #cbd5e1; color:#0b2341; background:#ffffff; cursor:pointer;">
-                                <span class="material-icons-outlined" style="font-size:18px;">print</span> Imprimir Ficha Física
-                            </button>
-                            <button type="button" class="secondary-btn" onclick="window.abrirModalMaterialImpressoFoto()" style="display:inline-flex; align-items:center; gap:6px; padding:10px 16px; font-weight:700; border-radius:8px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0b2341; cursor:pointer;">
-                                <span class="material-icons-outlined" style="font-size:18px;">add_a_photo</span> Material Impresso (Enviar Foto)
-                            </button>
-                            <button class="primary-btn" id="btn-nova-ficha" onclick="openPlanoModal()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; font-weight:800; border-radius:8px; cursor:pointer; background:#0b2341; border:1px solid #0b2341; color:#ffffff; box-shadow:0 4px 12px rgba(11,35,65,0.25);">
-                                <span class="material-icons-outlined">add_circle</span> + Elaborar Plano de Aula
+                        <div id="planos-prof-actions-bar" class="sv-header-actions-clean">
+                            <div class="sv-tools-dropdown">
+                                <button type="button" class="secondary-btn sv-tools-trigger" onclick="window.svToggleToolsMenu(this, event)">
+                                    <span class="material-icons-outlined" style="font-size:18px;">tune</span>
+                                    <span>Ferramentas</span>
+                                    <span class="material-icons-outlined sv-chevron" style="font-size:18px;">expand_more</span>
+                                </button>
+                                <div class="sv-tools-menu">
+                                    <div class="sv-tools-menu-group">Sala &amp; Estoque</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalLeitorCodigoBarras()">
+                                        <span class="sv-tools-item-icon" style="background:#e0f2fe; color:#0369a1;"><span class="material-icons-outlined">qr_code_scanner</span></span>
+                                        <span class="sv-tools-item-body"><strong>Ler Código de Barras</strong><small>Separar ou dar baixa na sala</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalKitsAula()">
+                                        <span class="sv-tools-item-icon" style="background:#ecfdf5; color:#047857;"><span class="material-icons-outlined">inventory</span></span>
+                                        <span class="sv-tools-item-body"><strong>Kits de Aula</strong><small>Baixa automática por kit</small></span>
+                                    </button>
+                                    <div class="sv-tools-menu-group">Fichas Físicas</div>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.imprimirFichaAulaEmBranco()">
+                                        <span class="sv-tools-item-icon" style="background:#f1f5f9; color:#334155;"><span class="material-icons-outlined">print</span></span>
+                                        <span class="sv-tools-item-body"><strong>Imprimir Ficha Física</strong><small>Gerar ficha em branco</small></span>
+                                    </button>
+                                    <button type="button" class="sv-tools-item" onclick="window.svCloseToolsMenus(); window.abrirModalMaterialImpressoFoto()">
+                                        <span class="sv-tools-item-icon" style="background:#f0f9ff; color:#0284c7;"><span class="material-icons-outlined">add_a_photo</span></span>
+                                        <span class="sv-tools-item-body"><strong>Material Impresso (Foto)</strong><small>Enviar foto da ficha preenchida</small></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="primary-btn" id="btn-nova-ficha" onclick="openPlanoModal()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; font-weight:800; border-radius:10px; cursor:pointer; background:#0b2341; border:1px solid #0b2341; color:#ffffff; box-shadow:0 4px 12px rgba(11,35,65,0.2);">
+                                <span class="material-icons-outlined" style="font-size:18px;">add_circle</span> Novo Plano de Aula
                             </button>
                         </div>
                     </div>
@@ -2599,6 +2683,24 @@
             <nav id="aluno-mobile-bottom-nav" class="aluno-mobile-bottom-nav"></nav>
             <!-- Barra de Navegação Inferior Unificada (Coordenação, Professor e Aluno) -->
             <nav id="sv-app-bottom-nav" class="sv-app-bottom-nav" aria-label="Navegação Principal do Aplicativo"></nav>
+
+            <!-- Busca Instantânea Nativa do Aplicativo -->
+            <div id="sv-search-sheet" class="sv-search-sheet" aria-hidden="true">
+                <div class="sv-search-sheet-header">
+                    <button type="button" class="sv-search-back-btn" onclick="window.SenaiVestAppShell && window.SenaiVestAppShell.closeSearch()" aria-label="Fechar busca">
+                        <span class="material-icons-outlined">arrow_back</span>
+                    </button>
+                    <div class="sv-search-input-wrap">
+                        <span class="material-icons-outlined">search</span>
+                        <input type="search" id="sv-app-search-input" placeholder="Buscar material, sala, código, plano..." autocomplete="off">
+                        <button type="button" id="sv-app-search-clear" class="sv-search-clear-btn" onclick="window.SenaiVestAppShell && window.SenaiVestAppShell.clearSearch()" aria-label="Limpar busca" style="display:none;">
+                            <span class="material-icons-outlined">close</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="sv-search-chips" class="sv-search-chips"></div>
+                <div id="sv-search-results" class="sv-search-results"></div>
+            </div>
         </main>
     </div>
 
@@ -4246,10 +4348,10 @@
         </div>
     </div>
 
-    <script src="script.js?v=6.3"></script>
-    <script src="app-shell.js?v=6.3"></script>
-    <script src="android-bridge.js?v=6.3"></script>
-    <script src="app-download.js?v=6.3"></script>
+    <script src="script.js?v=6.4"></script>
+    <script src="app-shell.js?v=6.5"></script>
+    <script src="android-bridge.js?v=6.5"></script>
+    <script src="app-download.js?v=6.4"></script>
 
     <!-- Modal Oficial de Autenticação & Cadastro Google (Com Validação Real Google DNS) -->
     <div id="modal-google-auth-senaivest" class="modal">
